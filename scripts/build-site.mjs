@@ -93,7 +93,7 @@ PAGES.push({
   lede: 'A METIVRYX website audit is designed to identify problems affecting website discovery, performance and usability, then translate documented findings into a prioritized plan for improvement.',
   crumb: 'Services',
   body: () => `
-<div class="card-grid" role="list">${SERVICES.map(([n, , s]) => `<div class="card" role="listitem"><h3>${n}</h3><p>${s}</p></div>`).join('')}</div>
+<div class="card-grid" role="list">${SERVICES.map(([n, , s]) => `<div class="card" role="listitem"><p class="card-title">${n}</p><p>${s}</p></div>`).join('')}</div>
 ${SERVICES.map(([n, d]) => `<h2>${n}</h2><p>${d}</p>`).join('')}
 <h2>Choose the support that fits your business</h2>
 <p>We offer both audit and advisory engagements and hands-on implementation, depending on your requirements. Ongoing monitoring and retesting can be scoped separately. See <a href="/methodology/">how we work</a>, then <a href="/contact/">discuss your website</a>.</p>
@@ -110,7 +110,7 @@ PAGES.push({
   lede: 'The METIVRYX methodology follows five steps: Discover, Analyze, Prioritize, Optimize and Validate. It connects business goals to documented findings, approved improvements and repeatable verification.',
   crumb: 'Methodology',
   body: () => `
-<ol class="steps">${STEPS.map(([n, d], i) => `<li><h3>${i + 1}. ${n}</h3><p>${d}</p></li>`).join('')}</ol>
+<ol class="steps">${STEPS.map(([n, d], i) => `<li><h2>${i + 1}. ${n}</h2><p>${d}</p></li>`).join('')}</ol>
 <h2>AI assists. People remain accountable.</h2>
 <p>AI can help organize observations and identify patterns worth investigating. It does not replace evidence, judgment or approval. Findings should be traceable to a test or observation, not simply a model's opinion.</p>
 <p>Every finding separates what we observed, what we infer from it, and what we could not test. See the <a href="/services/">services</a> this method supports, or follow our <a href="/case-study/">own case study</a>.</p>

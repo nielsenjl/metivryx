@@ -40,13 +40,13 @@ p{margin:0 0 16px}
 .btn.ghost:hover{border-color:#5a6bd0}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
-.card h3{margin:0 0 6px;font-size:18px}
+.card-title{margin:0 0 6px!important;font-size:18px;font-weight:650;color:#fff!important}
 .card p{margin:0;color:#c3ccf0;font-size:16px}
 .card a{text-decoration:none;color:inherit}
 .steps{list-style:none;counter-reset:s;margin:24px 0;padding:0;display:grid;gap:14px}
 .steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px 18px 64px;position:relative}
 .steps li::before{content:counter(s);position:absolute;left:18px;top:16px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,#1d3fd6,#6a2fe0);color:#fff}
-.steps h3{margin:0 0 4px}
+.steps h2{margin:0 0 4px;font-size:20px}
 .steps p{margin:0;color:#c3ccf0;font-size:16px}
 .notice{background:#141a3d;border:1px solid #2f3b82;border-radius:12px;padding:16px 18px;margin:24px 0;font-size:16px}
 .notice strong{color:#fff}

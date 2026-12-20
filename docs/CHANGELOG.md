@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-19 · Claude · branch `feature/full-site` (review only, not on main)
+- Built Home, Services, Methodology, Case study, About, Contact and Privacy from COPY-DRAFT-v0.2 via `scripts/build-site.mjs`. Shared `site.css`, one H1 per page, unique titles and descriptions, breadcrumb and FAQ structured data, internal links, updated llms.txt.
+- Case study, Contact and Privacy are `noindex` and not in the sitemap until ready. No case study numbers; no contact form (nonfunctional form not shown).
+- Initial Lighthouse results and open issues in docs/PREVIEW-REVIEW.md. Added docs/STATUS.md and approved decisions in CLAUDE.md.
+
 ## 2026-12-20 · Claude · branch `preview`
 - Imported shared specs from Google Drive: CLAUDE.md, METIVRYX-DESIGN.md v0.1, Web-Audit.md v1.0.
 - Added docs/ARCHITECTURE.md (proposal: Astro static + Cloudflare Pages, performance budgets, security headers). **Pending approval.**
