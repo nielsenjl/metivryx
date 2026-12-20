@@ -14,3 +14,4 @@
 ## 2026-12-20 · Claude · `main` (Jason approved SEO phase 1)
 - `src/index.js` edge worker: 301 www.metivryx.com, metivryx.ai, www.metivryx.ai → https://metivryx.com (path + query kept); workers.dev preview addresses get `X-Robots-Tag: noindex`.
 - Homepage: Organization + WebSite JSON-LD, favicon.svg, apple-touch-icon.png, 1200×630 og-image.png, Open Graph/Twitter tags, theme-color. Added llms.txt (experiment).
+- IndexNow key file public/696fb2dc13d771f59fd2da1342e26ddf.txt (lets Bing, Yandex and others be pinged on updates).
