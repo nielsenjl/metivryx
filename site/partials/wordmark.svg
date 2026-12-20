@@ -1,0 +1,24 @@
+<svg viewBox="-2 -2 950 104" role="img" aria-label="METIVRYX">
+        <defs>
+          <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".48" stop-color="#e3e8ff"/>
+            <stop offset=".55" stop-color="#a9b4e6"/><stop offset="1" stop-color="#f1f3ff"/>
+          </linearGradient>
+          <linearGradient id="xg" gradientUnits="userSpaceOnUse" x1="832" y1="0" x2="944" y2="100">
+            <stop offset="0" stop-color="#2ec8ff"/><stop offset=".5" stop-color="#2455FF"/><stop offset="1" stop-color="#873BFF"/>
+          </linearGradient>
+          <clipPath id="cap"><rect x="-2" y="0" width="954" height="100"/></clipPath>
+        </defs>
+        <g clip-path="url(#cap)" fill="none" stroke-width="15" stroke-linejoin="miter" stroke-miterlimit="3">
+          <g stroke="url(#metal)">
+            <path d="M7.5 104V7.5L60 72 112.5 7.5V104"/>
+            <path d="M241 7.5H153.5V92.5H241M153.5 50H226"/>
+            <path d="M267 7.5H367M317 7.5V104"/>
+            <path d="M400.5 -4V104"/>
+            <path d="M434 -6L489 92 544 -6"/>
+            <path d="M577.5 104V7.5H640A21.25 21.25 0 0 1 640 50H577.5M628 50L672 104"/>
+            <path d="M696 -6L751 52 806 -6M751 52V104"/>
+          </g>
+          <path stroke="url(#xg)" d="M832 -6L944 106M944 -6L832 106"/>
+        </g>
+      </svg>

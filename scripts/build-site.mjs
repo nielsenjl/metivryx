@@ -1,0 +1,280 @@
+// Static site builder (no dependencies). Run: node scripts/build-site.mjs
+// Reads site/ (CSS, partials) and writes HTML into public/. Output is committed, so
+// Cloudflare needs no build step. Copy source: Drive COPY-DRAFT-v0.2.md (approved services).
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const out = (p) => join(root, 'public', p);
+const ORIGIN = 'https://metivryx.com';
+const TAG = 'Intelligent Optimization. Measurable Results.';
+const DATE = '2026-12-20';
+const core = readFileSync(join(root, 'site/partials/core.html'), 'utf8');
+const wordmark = readFileSync(join(root, 'site/partials/wordmark.svg'), 'utf8');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+const NAV = [['/services/', 'Services'], ['/methodology/', 'Methodology'], ['/case-study/', 'Case study'], ['/about/', 'About'], ['/contact/', 'Contact']];
+
+const FAQ = {
+  audit: ['What is a website audit?', "A website audit is a structured review of a website's technical health, discoverability, usability and other agreed areas. It identifies documented problems and opportunities and explains what to address first."],
+  looks: ['Do I need an audit if my website already looks good?', 'Appearance is only one part of website quality. A visually polished site can still have slow loading, inaccessible controls, indexing problems or confusing customer journeys. An audit helps identify issues that may not be obvious from appearance alone.'],
+  ai: ['Can you help my business appear in ChatGPT or other AI search tools?', 'AI visibility work focuses on making accurate business information easier to access and understand, and checking how selected platforms respond to relevant queries. No consultancy can guarantee that ChatGPT, Claude, Perplexity or Google AI Overviews will mention or cite a website.'],
+  aiseo: ['Is AI visibility different from SEO?', 'They overlap. Technical SEO supports crawlability and search discovery; AI visibility also considers whether information is clear, attributable and useful in generated answers. Different platforms use different retrieval and citation methods.'],
+  fix: ['Will an audit fix my website automatically?', 'An audit identifies issues and recommends actions. METIVRYX offers hands-on implementation and repairs as well as advisory support for your existing developer. Implementation requires authorization and an agreed scope.'],
+  access: ['Do you need access to my website or hosting account?', 'Many initial checks can be performed on public pages within an agreed scope. Owner data, private areas and implementation may require additional authorized access. Never send passwords through an inquiry form.'],
+  cost: ['How much does an audit cost and how long does it take?', 'Cost and timing depend on the website size, scope, access and deliverables. These should be agreed before work begins. We do not publish a price or promise a timeline before scope is agreed.'],
+  worked: ['How will I know whether changes worked?', 'Compare the original baseline with repeatable follow-up tests under comparable conditions. Technical improvements can often be measured directly; search traffic and business outcomes may take longer and can be influenced by other factors.'],
+};
+const faqHtml = (keys) => `<section class="faq" aria-labelledby="faq"><h2 id="faq">Frequently asked questions</h2>${keys.map((k) => `<h3>${FAQ[k][0]}</h3><p>${FAQ[k][1]}</p>`).join('')}</section>`;
+const faqLd = (keys) => ({ '@type': 'FAQPage', mainEntity: keys.map((k) => ({ '@type': 'Question', name: FAQ[k][0], acceptedAnswer: { '@type': 'Answer', text: FAQ[k][1] } })) });
+
+const cta = (href, label, ghost) => `<a class="btn${ghost ? ' ghost' : ''}" href="${href}">${label}</a>`;
+
+const SERVICES = [
+  ['Technical SEO and indexing', 'Help search engines find and understand the pages that matter. Review crawl access, indexing directives, sitemaps, redirects, canonical URLs, internal links and page metadata. Where authorized, review Search Console data to distinguish indexing problems from content or discovery opportunities.', 'Help search engines find and understand the pages that matter.'],
+  ['Website performance optimization', 'Identify what slows down the experience. Review loading behavior, responsiveness, layout stability, images, scripts and other resources. Use repeatable lab tests and available real-user Core Web Vitals data, clearly distinguishing the two.', 'Find what slows the experience, using repeatable tests.'],
+  ['Accessibility and usability audits', 'Look for barriers that make a website harder to use, including keyboard navigation, contrast, form labels, mobile layouts and key customer journeys. Use applicable WCAG 2.2 AA criteria as a review target. A sampled review is not a legal compliance certification.', 'Find barriers that make a website harder to use.'],
+  ['AI search visibility optimization', 'Review whether public information is accessible, understandable and consistent for search and AI-powered discovery. Examine content structure, entity information, crawler access and relevant structured data. Where feasible, record dated observations from selected AI search platforms. Results vary by platform, query and time; inclusion is not guaranteed.', 'Make public information clear to search and AI tools.'],
+  ['Security and configuration review', 'Review observable HTTPS, redirects, response headers and other agreed configuration checks. This is a scoped review, not penetration testing, a vulnerability-free guarantee or a security certification.', 'A scoped check of HTTPS, headers and configuration.'],
+  ['Optimization roadmap', 'Turn findings into a practical backlog with supporting evidence, impact, estimated effort, dependencies and a suggested order of work. Separate confirmed defects from hypotheses and untested areas.', 'A prioritized plan, with evidence for every item.'],
+  ['Hands-on implementation and repairs', 'Choose advisory support for your existing developer or engage METIVRYX to implement agreed improvements. Changes require authorization, appropriate access, controlled testing and release approval.', 'Advisory support, or we make the agreed fixes.'],
+  ['Ongoing monitoring and retesting', 'Revisit agreed measurements and customer journeys over time, identify regressions and validate completed repairs. Monitoring frequency, coverage and reporting are agreed for each engagement; continuous or real-time coverage is not implied.', 'Retest on an agreed schedule and catch regressions.'],
+];
+
+const STEPS = [
+  ['Discover', 'Understand your business, audience, website goals and constraints. Agree on scope, access, representative pages, customer journeys and what success means before testing begins.'],
+  ['Analyze', 'Examine the agreed website sample using appropriate tools, manual checks and AI-assisted review where useful. Capture reproducible evidence and baseline measurements. Identify what passed, failed, was blocked or remains untested.'],
+  ['Prioritize', 'Explain why each finding matters. Rank work by likely impact, severity, effort and dependencies. Separate urgent blockers from longer-term opportunities and make uncertainty explicit.'],
+  ['Optimize', 'Translate the findings into an actionable plan. Where implementation is agreed, make approved changes in a controlled environment and check for unintended effects. An audit alone does not authorize changes to your website.'],
+  ['Validate', 'Repeat comparable tests, check related journeys for regressions and document what changed. Report remaining risks and unavailable measurements. Monitor longer-term search or business outcomes only when relevant data and scope permit.'],
+];
+
+const PAGES = [];
+
+PAGES.push({
+  path: '/', home: true,
+  title: 'Website Audits & AI Visibility | METIVRYX',
+  desc: 'Understand what holds your website back with evidence-led audits, technical SEO, performance analysis and AI visibility guidance from METIVRYX.',
+  body: `
+<section class="hero" aria-label="METIVRYX">
+  ${core}
+  <div class="brand" role="img" aria-label="METIVRYX">${wordmark.replace('role="img" aria-label="METIVRYX"', 'aria-hidden="true"')}</div>
+  <h1>${TAG}</h1>
+  <p class="soon">METIVRYX is a website optimization consultancy focused on identifying technical barriers, improving digital experiences and helping businesses become easier to discover through search and AI-powered tools.</p>
+  <div class="btns">${cta('/services/', 'Explore our services')}${cta('/methodology/', 'Explore our methodology', true)}</div>
+</section>
+<div class="wrap home-body">
+  <h2>See what is holding your website back</h2>
+  <p>Your website should work as hard as your business does. It should load quickly, communicate clearly and make it easy for customers to take the next step. When something gets in the way, you deserve to know what it is, why it matters and what to do about it.</p>
+  <p>A website can look impressive and still have problems that visitors or search engines encounter. We look beyond appearance to examine the foundations: discoverability, performance, accessibility, content clarity and the path from visitor to customer.</p>
+
+  <h2>Built for a changing search landscape</h2>
+  <p>People discover businesses through traditional search engines and increasingly through AI-powered answers. Clear, accessible, trustworthy information helps both people and machines understand what a business offers. No technique guarantees a ranking or an AI citation.</p>
+  <p>Read how we approach <a href="/services/">website audit services</a>, including technical SEO, performance, accessibility and AI visibility.</p>
+
+  <h2>From findings to a plan</h2>
+  <p>Discover your goals. Analyze the evidence. Prioritize the work. Optimize with approval. Validate the changes. Our <a href="/methodology/">five-step approach</a> connects technical findings to practical business decisions.</p>
+  <p>We do not sell scores. We identify problems, prioritize solutions and verify improvements.</p>
+
+  <h2>Our first case study is our own website</h2>
+  <p>We are applying the same audit framework to metivryx.com. Our <a href="/case-study/">case study</a> will document the testing conditions, findings and measured outcomes when the audit is complete.</p>
+  <p>We can provide an audit and roadmap for your existing team, implement authorized repairs, or arrange ongoing monitoring and retesting.</p>
+  <div class="btns">${cta('/services/', 'Explore our services')}${cta('/about/', 'About METIVRYX', true)}</div>
+</div>`,
+  ld: [],
+});
+
+PAGES.push({
+  path: '/services/',
+  title: 'Website Audit Services | METIVRYX',
+  desc: 'Explore website audit services covering technical SEO, speed, accessibility, AI visibility and configuration, with a prioritized improvement plan.',
+  h1: 'Find the issues. Focus on what matters.',
+  lede: 'A METIVRYX website audit is designed to identify problems affecting website discovery, performance and usability, then translate documented findings into a prioritized plan for improvement.',
+  crumb: 'Services',
+  body: () => `
+<div class="card-grid" role="list">${SERVICES.map(([n, , s]) => `<div class="card" role="listitem"><h3>${n}</h3><p>${s}</p></div>`).join('')}</div>
+${SERVICES.map(([n, d]) => `<h2>${n}</h2><p>${d}</p>`).join('')}
+<h2>Choose the support that fits your business</h2>
+<p>We offer both audit and advisory engagements and hands-on implementation, depending on your requirements. Ongoing monitoring and retesting can be scoped separately. See <a href="/methodology/">how we work</a>, then <a href="/contact/">discuss your website</a>.</p>
+${faqHtml(['audit', 'looks', 'ai', 'aiseo', 'fix'])}
+<div class="btns">${cta('/contact/', 'Discuss your website')}${cta('/methodology/', 'Our methodology', true)}</div>`,
+  faq: ['audit', 'looks', 'ai', 'aiseo', 'fix'],
+});
+
+PAGES.push({
+  path: '/methodology/',
+  title: 'Our Website Audit Methodology | METIVRYX',
+  desc: 'Discover the five-step METIVRYX audit method: Discover, Analyze, Prioritize, Optimize and Validate, with evidence and human review.',
+  h1: 'A clear process. Evidence at every step.',
+  lede: 'The METIVRYX methodology follows five steps: Discover, Analyze, Prioritize, Optimize and Validate. It connects business goals to documented findings, approved improvements and repeatable verification.',
+  crumb: 'Methodology',
+  body: () => `
+<ol class="steps">${STEPS.map(([n, d], i) => `<li><h3>${i + 1}. ${n}</h3><p>${d}</p></li>`).join('')}</ol>
+<h2>AI assists. People remain accountable.</h2>
+<p>AI can help organize observations and identify patterns worth investigating. It does not replace evidence, judgment or approval. Findings should be traceable to a test or observation, not simply a model's opinion.</p>
+<p>Every finding separates what we observed, what we infer from it, and what we could not test. See the <a href="/services/">services</a> this method supports, or follow our <a href="/case-study/">own case study</a>.</p>
+${faqHtml(['access', 'cost', 'worked'])}
+<div class="btns">${cta('/contact/', 'Request an audit')}${cta('/services/', 'Explore services', true)}</div>`,
+  faq: ['access', 'cost', 'worked'],
+});
+
+PAGES.push({
+  path: '/case-study/', noindex: true,
+  title: 'METIVRYX Website Audit Case Study',
+  desc: 'Explore the METIVRYX website audit methodology, documented findings and before-and-after measurements from our own website.',
+  h1: 'Our first case study: metivryx.com',
+  lede: 'METIVRYX is applying its own website audit framework to metivryx.com. The case study will document the baseline, approved changes and follow-up measurements once testing is complete.',
+  crumb: 'Case study',
+  body: () => `
+<div class="notice"><strong>Status: testing in progress.</strong> No results are published yet. We will not show scores, rankings or before-and-after figures until the tests are complete and reviewed.</div>
+<h2>Objective and scope</h2>
+<p>Test the website's technical quality, discoverability, accessibility and performance, including the cost of the Neural Core animation. Record exclusions and test limitations.</p>
+<h2>What we will publish</h2>
+<ul class="plain">
+<li>The test conditions: date, version, pages sampled, browsers, devices, network settings and tool versions.</li>
+<li>Lab results from repeated Lighthouse runs, reported as medians and ranges, on mobile and desktop, with the animation on and off.</li>
+<li>Real-user field data, reported separately from lab data, or stated as unavailable when there is not enough of it.</li>
+<li>The audit checklist ledger: what passed, failed, was blocked, was untested or did not apply.</li>
+<li>Search visibility observations (indexing, impressions, clicks and any AI-answer observations), with dates and sources.</li>
+<li>Findings, the changes made and the retest, including unfavorable results and open items.</li>
+</ul>
+<p>Search traffic can change for reasons unrelated to our work, so we will not infer cause from traffic alone. Read the <a href="/methodology/">methodology</a> this audit follows.</p>
+<div class="btns">${cta('/methodology/', 'Our methodology')}${cta('/services/', 'Explore services', true)}</div>`,
+});
+
+PAGES.push({
+  path: '/about/',
+  title: 'About METIVRYX | Evidence-Led Optimization',
+  desc: 'Learn why METIVRYX puts evidence, clear recommendations and measurable improvement at the center of website optimization.',
+  h1: 'Intelligence with accountability.',
+  lede: 'METIVRYX was created around a simple principle: website optimization should be guided by evidence, explained in plain language and evaluated against meaningful results.',
+  crumb: 'About',
+  body: () => `
+<h2>Why METIVRYX exists</h2>
+<p>Businesses should not have to interpret a confusing technical report to understand whether their website is working. Our purpose is to make website quality and digital discoverability easier to understand, prioritize and improve.</p>
+<h2>What we believe</h2>
+<p>Evidence comes before claims. Technology should serve people. AI should support careful analysis rather than substitute for it. Improvements should be tested, limitations acknowledged and decisions explained.</p>
+<h2>Holding ourselves to the same standard</h2>
+<p>Our own website is the starting point for demonstrating our approach. We intend to publish our audit methodology and measured results, including limitations, rather than ask visitors to rely on unsupported promises.</p>
+<div class="btns">${cta('/methodology/', 'Learn how we work')}${cta('/services/', 'Explore services', true)}</div>`,
+});
+
+PAGES.push({
+  path: '/contact/', noindex: true,
+  title: 'Request a Website Audit | METIVRYX',
+  desc: 'Tell METIVRYX about your website, business goals and concerns to discuss an appropriate audit scope and next steps.',
+  h1: "Let's understand your website.",
+  lede: 'To request a METIVRYX website audit, share your website address, contact details and the business problem you want to solve. The next step is to agree on scope before any audit work begins.',
+  crumb: 'Contact',
+  body: () => `
+<div class="notice"><strong>Audit requests are not open yet.</strong> We are finishing the request process and will open it here when it is ready. Until then, please check back soon.</div>
+<p>Tell us what you want your website to do better. Whether you are concerned about search visibility, slow pages or a confusing customer journey, your goals help determine where a review should start.</p>
+<p>Submitting an inquiry does not authorize testing or changes to a website. We agree on scope and permissions separately, and we ask that you never send passwords, access tokens, customer records or other sensitive information in an inquiry.</p>
+<p>In the meantime, read about our <a href="/services/">services</a> and <a href="/methodology/">methodology</a>. Our <a href="/privacy/">privacy policy</a> explains how we handle information.</p>`,
+});
+
+PAGES.push({
+  path: '/privacy/', noindex: true,
+  title: 'Privacy Policy | METIVRYX',
+  desc: 'Learn how METIVRYX handles website inquiries, technical information, service providers and privacy requests.',
+  h1: 'Privacy Policy',
+  lede: 'This policy explains how METIVRYX handles information provided through its website, why that information is used and how visitors can ask questions about their privacy.',
+  crumb: 'Privacy',
+  body: () => `
+<div class="notice"><strong>Draft for review.</strong> This policy is not final. The operator name, contact details, effective date and legal review are still to be confirmed, and it will be updated before the site is released.</div>
+<h2>Information we collect</h2>
+<p>This website does not currently have a form that collects personal information. When audit requests open, we will collect the information you choose to provide, such as your name, email address, business name, website URL and message. Website hosting and security systems may process technical information such as IP addresses, browser information and request logs to deliver and protect the site.</p>
+<h2>How information is used</h2>
+<p>We use inquiry information to respond to requests, discuss potential engagements and communicate about agreed services. Technical information may be used to operate, secure and troubleshoot the website.</p>
+<h2>Service providers and AI tools</h2>
+<p>This website is hosted on Cloudflare. Service providers may process information on our behalf to support hosting, security, communications and website measurement. Any use of client information in AI-assisted audit work must be addressed in the agreed engagement scope.</p>
+<h2>Cookies and analytics</h2>
+<p>This site does not currently set cookies or use analytics. If that changes, this section will describe what is used, why and what choices you have.</p>
+<h2>Retention and security</h2>
+<p>We aim to limit information collection to what is needed for the stated purposes and use appropriate safeguards. No online system can guarantee absolute security.</p>
+<h2>Your choices and rights</h2>
+<p>Depending on applicable law, you may have rights to access, correct or delete personal information or object to certain processing. Contact us to discuss a privacy request.</p>
+<h2>Contact and updates</h2>
+<p>A monitored privacy contact will be listed here before release. We will update this policy when our practices change and indicate the effective date.</p>`,
+});
+
+function shell(p) {
+  const url = ORIGIN + p.path;
+  const nav = NAV.map(([h, l]) => `<li><a href="${h}"${p.path === h ? ' aria-current="page"' : ''}>${l}</a></li>`).join('');
+  const graph = [];
+  if (p.home) {
+    graph.push({ '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'METIVRYX', url: ORIGIN + '/', logo: ORIGIN + '/apple-touch-icon.png', slogan: TAG, description: 'AI-powered website intelligence and optimization consultancy.' });
+    graph.push({ '@type': 'WebSite', '@id': ORIGIN + '/#website', name: 'METIVRYX', url: ORIGIN + '/', publisher: { '@id': ORIGIN + '/#org' }, inLanguage: 'en' });
+  } else {
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: ORIGIN + '/' }, { '@type': 'ListItem', position: 2, name: p.crumb, item: url }] });
+    graph.push({ '@type': 'WebPage', '@id': url + '#webpage', url, name: p.title, description: p.desc, isPartOf: { '@id': ORIGIN + '/#website' }, inLanguage: 'en' });
+    if (p.faq) graph.push(faqLd(p.faq));
+  }
+  const inner = p.home ? p.body : `<div class="wrap"><header class="page-head"><h1>${p.h1}</h1><p class="lede">${p.lede}</p></header>${p.body()}</div>`;
+  const headerLogo = p.home ? '' : `<a class="logo" href="/" aria-label="METIVRYX home">${wordmark.replace('role="img" aria-label="METIVRYX"', 'aria-hidden="true"')}</a>`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+<link rel="canonical" href="${url}">${p.noindex ? '\n<meta name="robots" content="noindex, follow">' : ''}
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="METIVRYX">
+<meta property="og:image" content="${ORIGIN}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="METIVRYX Neural Core: a blue and violet 3D particle sphere above the METIVRYX wordmark">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#030611">
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
+</head>
+<body${p.home ? ' class="home"' : ''}>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">${headerLogo || '<span></span>'}<nav class="nav" aria-label="Main"><ul>${p.home ? '' : `<li><a href="/">Home</a></li>`}${nav}</ul></nav></header>
+<main id="main">${inner}</main>
+<footer class="site-footer"><div class="inner">
+<nav aria-label="Footer"><ul><li><a href="/">Home</a></li>${nav}<li><a href="/privacy/"${p.path === '/privacy/' ? ' aria-current="page"' : ''}>Privacy</a></li></ul></nav>
+<p>METIVRYX · ${TAG}</p>
+<p>We do not guarantee search rankings, AI citations or business outcomes.</p>
+</div></footer>${p.home ? `
+<button type="button" class="pause" id="pause" aria-pressed="false">Pause animation</button>
+<script type="module">
+import '/neural-core.js';
+{
+  const core = document.querySelector('metivryx-neural-core'), b = document.getElementById('pause');
+  const sync = () => { const p = core.core?.paused ?? true; b.textContent = p ? 'Play animation' : 'Pause animation'; b.setAttribute('aria-pressed', String(p)); };
+  b.addEventListener('click', () => { const c = core.core; if (!c) return; c.paused ? c.resume() : c.pause(); sync(); });
+  core.addEventListener('neuralcore:stats', sync); sync();
+}
+</script>` : ''}
+</body>
+</html>
+`;
+}
+
+// Checks: titles/descriptions length, one H1 per page
+for (const p of PAGES) {
+  const html = shell(p);
+  const h1s = (html.match(/<h1[ >]/g) || []).length;
+  if (h1s !== 1) throw new Error(`${p.path}: ${h1s} h1`);
+  if (p.title.length > 60) console.warn(`title too long (${p.title.length}): ${p.path}`);
+  if (p.desc.length > 160) console.warn(`description too long (${p.desc.length}): ${p.path}`);
+  const dir = p.path === '/' ? out('') : out(p.path);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'index.html'), html);
+}
+copyFileSync(join(root, 'site/site.css'), out('site.css'));
+
+// Sitemap lists only pages that are indexable
+const urls = PAGES.filter((p) => !p.noindex).map((p) => `  <url><loc>${ORIGIN}${p.path}</loc><lastmod>${DATE}</lastmod></url>`).join('\n');
+writeFileSync(out('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+console.log('built', PAGES.length, 'pages');
