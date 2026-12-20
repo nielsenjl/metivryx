@@ -71,3 +71,12 @@ metivryx-neural-core[data-dragging] .nc-canvas{cursor:grabbing}
 .pause{position:fixed;right:16px;bottom:16px;font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #2a3470;background:#0c1330;color:var(--plat);cursor:pointer;opacity:.75}
 .pause:hover,.pause:focus-visible{opacity:1}
 .home-body .wrap>h2:first-child{margin-top:24px}
+
+a.card{display:block;text-decoration:none;color:inherit;transition:border-color .2s,background .2s}
+a.card:hover{border-color:#4a58a8;background:#0c1330}
+a.card .card-title{display:block;margin:0 0 6px;font-size:18px;font-weight:650;color:#fff}
+a.card .card-text{display:block;color:#c3ccf0;font-size:16px}
+a.card .card-more{display:block;margin-top:10px;font-size:14px;color:#a9bcff}
+h2[id]{scroll-margin-top:16px}
+p.back{margin:-4px 0 0;font-size:15px}
+ul.card-grid{list-style:none;padding:0}ul.card-grid li{display:flex}ul.card-grid li>a.card{flex:1}

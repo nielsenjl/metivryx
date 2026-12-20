@@ -50,6 +50,7 @@ const STEPS = [
   ['Validate', 'Repeat comparable tests, check related journeys for regressions and document what changed. Report remaining risks and unavailable measurements. Monitor longer-term search or business outcomes only when relevant data and scope permit.'],
 ];
 
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const PAGES = [];
 
 PAGES.push({
@@ -93,8 +94,8 @@ PAGES.push({
   lede: 'A METIVRYX website audit is designed to identify problems affecting website discovery, performance and usability, then translate documented findings into a prioritized plan for improvement.',
   crumb: 'Services',
   body: () => `
-<div class="card-grid" role="list">${SERVICES.map(([n, , s]) => `<div class="card" role="listitem"><p class="card-title">${n}</p><p>${s}</p></div>`).join('')}</div>
-${SERVICES.map(([n, d]) => `<h2>${n}</h2><p>${d}</p>`).join('')}
+<ul class="card-grid" id="top-services">${SERVICES.map(([n, , s]) => `<li><a class="card" href="#${slug(n)}"><span class="card-title">${n}</span><span class="card-text">${s}</span><span class="card-more" aria-hidden="true">Read more ↓</span></a></li>`).join('')}</ul>
+${SERVICES.map(([n, d]) => `<h2 id="${slug(n)}">${n}</h2><p>${d}</p><p class="back"><a href="#top-services">Back to all services ↑</a></p>`).join('')}
 <h2>Choose the support that fits your business</h2>
 <p>We offer both audit and advisory engagements and hands-on implementation, depending on your requirements. Ongoing monitoring and retesting can be scoped separately. See <a href="/methodology/">how we work</a>, then <a href="/contact/">discuss your website</a>.</p>
 ${faqHtml(['audit', 'looks', 'ai', 'aiseo', 'fix'])}
