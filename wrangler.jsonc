@@ -1,0 +1,11 @@
+// Cloudflare Workers static-assets config (free plan).
+// Serves the Neural Core prototype for review. When the Astro site exists,
+// change "directory" to the Astro build output (./site/dist) and add a build command.
+{
+  "name": "metivryx",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./prototype/neural-core",
+    "not_found_handling": "404-page"
+  }
+}
