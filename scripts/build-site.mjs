@@ -3,6 +3,7 @@
 // Cloudflare needs no build step. Copy source: Drive COPY-DRAFT-v0.2.md (approved services).
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -10,6 +11,7 @@ const out = (p) => join(root, 'public', p);
 const ORIGIN = 'https://metivryx.com';
 const TAG = 'Intelligent Optimization. Measurable Results.';
 const DATE = '2026-12-20';
+const CSS_V = createHash('sha256').update(readFileSync(join(root, 'site/site.css'))).digest('hex').slice(0, 10);
 const core = readFileSync(join(root, 'site/partials/core.html'), 'utf8');
 const wordmark = readFileSync(join(root, 'site/partials/wordmark.svg'), 'utf8');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -235,7 +237,7 @@ function shell(p) {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#030611">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site.css?v=${CSS_V}">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
 </head>
 <body${p.home ? ' class="home"' : ''}>
