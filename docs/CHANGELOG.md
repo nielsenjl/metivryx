@@ -9,3 +9,4 @@
 ## 2026-12-20 · Claude · branch `main` (approved by Jason: "make it live")
 - Live landing page in `public/`: Neural Core hero (idle state, no demo controls), wordmark, tagline, "full site coming soon" line, pause button. Canonical https://metivryx.com/, robots.txt, sitemap.xml, security headers.
 - wrangler.jsonc on main serves `./public`; the `preview` branch keeps the prototype with demo controls.
+- Cloudflare production branch switched from preview to main.
