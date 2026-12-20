@@ -1,0 +1,9 @@
+# METIVRYX
+
+> METIVRYX is an AI-powered website optimization and technology consulting company. We audit and improve websites for search visibility (including AI assistants and AI search), speed (Core Web Vitals), accessibility (WCAG 2.2) and security configuration, using an evidence-based, human-reviewed method.
+
+Status: the full website is coming soon. This page is the current homepage.
+
+- [Home](https://metivryx.com/): Intelligent Optimization. Measurable Results.
+
+Method: Discover → Analyze → Prioritize → Optimize → Validate. Findings are based on observed evidence; we do not guarantee rankings or outcomes.

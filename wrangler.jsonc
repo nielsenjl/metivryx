@@ -1,11 +1,14 @@
-// Cloudflare Workers static-assets config (free plan).
-// main serves ./public (live landing page). The preview branch serves the prototype. When the Astro site exists,
-// change "directory" to the Astro build output (./site/dist) and add a build command.
+// Cloudflare Workers config (free plan).
+// src/index.js handles hostname redirects, then serves the static site in ./public.
+// When the Astro site exists, point "directory" at its build output and add a build command.
 {
   "name": "metivryx",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
   }
 }

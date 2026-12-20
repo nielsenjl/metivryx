@@ -10,3 +10,7 @@
 - Live landing page in `public/`: Neural Core hero (idle state, no demo controls), wordmark, tagline, "full site coming soon" line, pause button. Canonical https://metivryx.com/, robots.txt, sitemap.xml, security headers.
 - wrangler.jsonc on main serves `./public`; the `preview` branch keeps the prototype with demo controls.
 - Cloudflare production branch switched from preview to main.
+
+## 2026-12-20 · Claude · `main` (Jason approved SEO phase 1)
+- `src/index.js` edge worker: 301 www.metivryx.com, metivryx.ai, www.metivryx.ai → https://metivryx.com (path + query kept); workers.dev preview addresses get `X-Robots-Tag: noindex`.
+- Homepage: Organization + WebSite JSON-LD, favicon.svg, apple-touch-icon.png, 1200×630 og-image.png, Open Graph/Twitter tags, theme-color. Added llms.txt (experiment).
