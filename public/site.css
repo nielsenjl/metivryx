@@ -111,3 +111,5 @@ ul.card-grid{list-style:none;padding:0}ul.card-grid li{display:flex}ul.card-grid
   .hero .soon{font-size:16px;line-height:1.5}
   .hero .btns{justify-content:center;margin-top:18px}
 }
+#assess-trouble p{margin:0 0 14px}
+#assess-trouble .btn{font:inherit;font-weight:600;cursor:pointer}

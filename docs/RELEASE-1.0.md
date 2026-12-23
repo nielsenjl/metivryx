@@ -10,20 +10,38 @@ Status: **draft, not approved.** Nothing here happens without Jason's explicit a
 - [ ] Starter price, one-page agreement and payment method (needed before the first paid job, not to open the site)
 
 ## Final edits on the branch, once the above is settled
-- [ ] Privacy: remove the draft notice, match the exact registered name, add the effective date
-- [ ] Remove `noindex` from Contact and Privacy, rebuild, and check both appear in `sitemap.xml`. Case study stays `noindex`.
-- [ ] `wrangler.jsonc`: add top-level `vars`, `d1_databases` and `send_email` for the live site. The `previews` block does not apply to it.
+- [ ] Fill in `site/release.json`: `operator` (the exact registered name) and `effective` (the release date, YYYY-MM-DD). Then run `node scripts/build-site.mjs`. This one step removes the Privacy draft notice, removes `noindex` from Contact and Privacy, and lists both in `sitemap.xml`. Case study stays `noindex`.
+- [ ] If the retention period is not 365 days, change `retentionDays` in `site/release.json` and `RETENTION_DAYS` in `src/assessment.js` together. A test fails if they differ.
+- [ ] `wrangler.jsonc`: add top-level `vars`, `d1_databases` and `send_email` for the live site. The `previews` block does not apply to it. Leave `REQUESTS_OPEN` at `"false"` for the first release.
+- [ ] `node --test test/*.mjs`
 
 ## Live setup in Cloudflare (needs approval)
 - [ ] New D1 database for live requests, separate from `metivryx-review`; run `migrations/0001_assessment_requests.sql`
 - [ ] New Turnstile widget for `metivryx.com` only
 - [ ] Production secrets: `TURNSTILE_SECRET` (Jason pastes it) and `ALERT_TO`
 
-## Release
+## Release, with the form still closed
 - [ ] Record the approved commit and the current live commit (`ad508fc` when this was written)
 - [ ] Merge to `main`. Cloudflare deploys it automatically.
-- [ ] Check every page, the redirects (including `http://metivryx.com` to `https://`), security headers, sitemap and the pause button on metivryx.com
-- [ ] Send one test request, confirm the alert arrives, then delete that row
+- [ ] Every page answers 200 over https. Check security headers and the pause button.
+- [ ] `http://metivryx.com/services/?a=1`, and the same path on `www.metivryx.com`, `metivryx.ai` and `www.metivryx.ai` over http and https, each give one 301 to `https://metivryx.com/services/?a=1`. That address answers 200 with no further redirect.
+- [ ] No `X-Robots-Tag` header on metivryx.com. `sitemap.xml` parses and lists six pages, each 200, self-canonical and without `noindex`.
+- [ ] Contact shows "not open yet".
+
+## Prove the form and email, then open
+Email first. These two steps do not need the release.
+- [ ] Inbound: Jason sends a message to contact@metivryx.com from an address that is not his own Gmail. Note the time sent, the time it arrived, and whether it was in the inbox or spam.
+- [ ] Reply: answer it so the outside person sees contact@metivryx.com as the sender, not a personal address. They confirm it arrived. **A sending route for replies is not set up yet.**
+
+Then the form. Jason approves one made-up request.
+- [ ] Set `REQUESTS_OPEN` to `"true"` and deploy
+- [ ] Jason sends one request with the name `TEST L08`, an outside email address he controls, and `https://example.com/` as the page
+- [ ] One saved row: `npx wrangler d1 execute <live database> --remote --command "SELECT id, created_at, notified_at FROM assessment_requests WHERE name = 'TEST L08'"`. Expect one row with `notified_at` filled in.
+- [ ] One alert in the inbox, and its reply address is the outside one
+- [ ] Reply to the alert and confirm it arrives outside
+- [ ] Remove the test row (`DELETE ... WHERE name = 'TEST L08'`), confirm zero rows, and delete the test emails
+- [ ] If any step fails, set `REQUESTS_OPEN` back to `"false"` until it is fixed
+- [ ] Next day: confirm the daily job ran (Cloudflare > Workers > metivryx > Logs, 09:17 UTC)
 - [ ] Submit the sitemap in Search Console
 
 ## Undo plan

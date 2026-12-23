@@ -3,31 +3,57 @@ const form = document.getElementById('assess');
 const notice = document.getElementById('assess-closed');
 const status = document.getElementById('assess-status');
 const summary = document.getElementById('assess-errors');
+const trouble = document.getElementById('assess-trouble');
+const EMAIL = 'contact@metivryx.com';
 const button = form.querySelector('button[type=submit]');
 const TEXT = {
   name: { required: 'Enter your name.', long: 'Shorten your name and try again.' },
   email: { required: 'Enter your email address.', invalid: 'Enter a valid email address.' },
-  website: { required: 'Enter your website address.', invalid: 'Enter a valid website address, such as https://example.com.' },
+  website: { required: 'Enter the page address.', invalid: 'Enter a valid page address, such as https://example.com/quote.' },
   business: { long: 'Shorten your business name and try again.' },
   goals: { long: 'Shorten your message and try again.' },
 };
 const PROBLEM = {
   closed: 'Assessment requests are not open yet. Your request was not submitted.',
-  challenge: "We couldn't verify your request. Please complete the security check and try again.",
+  challenge: "We couldn't verify your request. Complete the security check and try again",
   rate: 'Too many requests. Please wait and try again.',
   long: 'Shorten your message and try again.',
-  failed: "We couldn't send your request. Please try again.",
-  unknown: "We couldn't confirm whether your request was received. Please try again if needed.",
+  failed: "We couldn't send your request. Try again",
+  unknown: "We couldn't confirm whether your request was received. Try again",
 };
 const id = crypto.randomUUID(); // reused on retry, so a repeat never creates a duplicate
-let open = false, widget = null, token = '';
+const OR_EMAIL = new Set(['challenge', 'failed', 'unknown']); // these sentences end with "or email us"
+let open = false, widget = null, token = '', loading = null;
 
+const mailLink = () => Object.assign(document.createElement('a'), { href: `mailto:${EMAIL}`, textContent: EMAIL });
 const say = (text, bad) => { status.textContent = text; status.classList.toggle('bad', !!bad); };
+function sayProblem(name) {
+  say(PROBLEM[name] || PROBLEM.failed, true);
+  if (OR_EMAIL.has(name) || !PROBLEM[name]) status.append(' or email ', mailLink(), '.');
+}
+
+// The form or its security check could not load. Different from "closed": the form and anything typed stay on the page.
+function showTrouble() {
+  open = false; token = '';
+  if (trouble.firstChild) return;
+  const box = document.createElement('div'), text = document.createElement('p'), retry = document.createElement('button');
+  box.className = 'notice bad';
+  text.append("We couldn't load the request form. Try again or email ", mailLink(), '.');
+  Object.assign(retry, { type: 'button', className: 'btn ghost', textContent: 'Try again' });
+  retry.addEventListener('click', async () => {
+    if (retry.getAttribute('aria-disabled') === 'true') return;
+    retry.setAttribute('aria-disabled', 'true');
+    retry.textContent = 'Trying again…';
+    if (await load()) (form.hidden ? notice : [...form.elements].find((e) => e.required && !e.value) || button).focus();
+  });
+  box.append(text, retry);
+  trouble.replaceChildren(box);
+}
 function showErrors(fields) {
   const items = [];
   for (const name of Object.keys(TEXT)) {
     const input = form.elements[name], slot = document.getElementById(`${name}-error`);
-    const text = fields[name] ? TEXT[name][fields[name]] || PROBLEM.failed : '';
+    const text = fields[name] ? TEXT[name][fields[name]] || 'Check this field and try again.' : '';
     slot.textContent = text;
     input.toggleAttribute('aria-invalid', false);
     if (text) { input.setAttribute('aria-invalid', 'true'); items.push([input.id, text]); }
@@ -56,9 +82,10 @@ form.addEventListener('submit', async (e) => {
   if (button.getAttribute('aria-disabled') === 'true') return;
   say('');
   if (showErrors(check())) return;
-  await ready;
-  if (!open) return say(PROBLEM.closed, true);
-  if (!token) return say(PROBLEM.challenge, true);
+  await loading;
+  if (trouble.firstChild) return trouble.querySelector('button').focus();
+  if (!open) return sayProblem('closed');
+  if (!token) return sayProblem('challenge');
   button.setAttribute('aria-disabled', 'true');
   say('Sending your request…');
   let problem = 'unknown';
@@ -78,36 +105,56 @@ form.addEventListener('submit', async (e) => {
     problem = out.error;
     if (problem === 'fields') { say(''); showErrors(out.fields); }
   } catch { problem = 'unknown'; }
-  if (problem !== 'fields') say(PROBLEM[problem] || PROBLEM.failed, true);
+  if (problem !== 'fields') sayProblem(problem);
   button.removeAttribute('aria-disabled');
   token = '';
   if (widget !== null) window.turnstile.reset(widget);
 });
 
+// Resolves once the security check is on the page; rejects if it cannot load.
 function loadCheck(siteKey) {
-  window.assessCheckReady = () => {
-    widget = window.turnstile.render('#assess-check', {
-      sitekey: siteKey, action: 'assessment', theme: 'dark', size: 'flexible', 'response-field': false,
-      callback: (t) => { token = t; },
-      'expired-callback': () => { token = ''; },
-      'error-callback': () => { token = ''; say("The security check couldn't load. Refresh the page and try again.", true); return true; },
-    });
-  };
-  const s = document.createElement('script');
-  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=assessCheckReady';
-  s.async = true;
-  s.onerror = () => say("The security check couldn't load. Refresh the page and try again.", true);
-  document.head.append(s);
+  if (widget !== null) { window.turnstile.reset(widget); return Promise.resolve(); }
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    const fail = () => { clearTimeout(timer); s.remove(); reject(new Error('security check')); };
+    const timer = setTimeout(fail, 15000);
+    window.assessCheckReady = () => {
+      clearTimeout(timer);
+      try {
+        widget = window.turnstile.render('#assess-check', {
+          sitekey: siteKey, action: 'assessment', theme: 'dark', size: 'flexible', 'response-field': false,
+          callback: (t) => { token = t; open = true; trouble.replaceChildren(); },
+          'expired-callback': () => { token = ''; },
+          'error-callback': () => { showTrouble(); return true; },
+          'unsupported-callback': showTrouble,
+        });
+        resolve();
+      } catch (e) { reject(e); }
+    };
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=assessCheckReady';
+    s.async = true;
+    s.onerror = fail;
+    document.head.append(s);
+  });
 }
 
 // The form is on the page from the start, so nothing jumps when the answer arrives. It is hidden only if requests are closed.
-async function checkOpen() {
+async function start() {
   try {
-    const state = await (await fetch('/api/assessment', { signal: AbortSignal.timeout(10000) })).json();
+    const res = await fetch('/api/assessment', { signal: AbortSignal.timeout(10000) });
+    const state = await res.json();
+    if (!res.ok || typeof state.open !== 'boolean') throw new Error('bad answer');
+    form.hidden = !state.open && !state.review; // the locked review copy shows the form even while closed
+    notice.hidden = state.open;
+    if (state.open) await loadCheck(state.siteKey);
     open = state.open;
-    if (open) loadCheck(state.siteKey);
-    form.hidden = !open && !state.review; // the locked review copy shows the form even while closed
-  } catch { form.hidden = true; }
-  notice.hidden = open;
+    trouble.replaceChildren();
+    return true;
+  } catch {
+    trouble.replaceChildren(); // so a repeated failure is announced again
+    showTrouble();
+    return false;
+  }
 }
-const ready = checkOpen();
+const load = () => (loading = start());
+load();

@@ -10,7 +10,8 @@ const MAX_BODY = 12_000;
 const HOURLY_LIMIT = 5;
 const HOUR = 3600;
 const DAY = 24 * HOUR;
-const RETENTION = 365 * DAY;
+export const RETENTION_DAYS = 365; // the Privacy Policy states this number: keep site/release.json the same
+const RETENTION = RETENTION_DAYS * DAY;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const now = () => Math.floor(Date.now() / 1000);

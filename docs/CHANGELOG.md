@@ -2,6 +2,10 @@
 
 ## 2026-12-23 · Claude · branch `feature/full-site` (review only)
 - `http://metivryx.com` now redirects to `https://`. Found in the L02.2 rehearsal: the live site answers plain http with the page itself. The live site changes only when this branch is released.
+- L06, corrections from ChatGPT's L05 audit: monitoring is described as planned, not offered; Contact states what the free assessment covers and excludes; Case study description no longer promises results.
+- Contact: if the form or its security check cannot load, visitors get their own message with a Try again button and the email address, and keep what they typed. This is separate from "not open yet".
+- `site/release.json` is the single release switch for Privacy (company name, date, retention) and for indexing Contact and Privacy. Until it is filled in, Privacy names no company.
+- Release checklist: the site can be released with the form closed, then opened after the email and form checks pass.
 
 ## 2026-12-22 · Claude · branch `feature/full-site` (review only; Jason approved building it)
 - Free preliminary assessment request form on Contact: `src/assessment.js` (`/api/assessment`), `site/contact.js`, `migrations/0001_assessment_requests.sql`. Turnstile, server checks, hourly limit, saved to D1 first, then an email alert. Submitted website addresses are never fetched. Tests: `node --test test/*.mjs`.

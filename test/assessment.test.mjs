@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../src/index.js';
-import { parseWebsite } from '../src/assessment.js';
+import { parseWebsite, RETENTION_DAYS } from '../src/assessment.js';
 
 const schema = readFileSync(new URL('../migrations/0001_assessment_requests.sql', import.meta.url), 'utf8');
 const ORIGIN = 'https://metivryx.com';
@@ -139,8 +139,21 @@ test('website addresses', () => {
 test('other hostnames and plain http still redirect and pages still load', async () => {
   const plain = await worker.fetch(new Request('http://metivryx.com/services/?a=1'), env, {});
   assert.deepEqual([plain.status, plain.headers.get('location')], [301, 'https://metivryx.com/services/?a=1']);
+  for (const host of ['www.metivryx.com', 'metivryx.ai', 'www.metivryx.ai']) for (const scheme of ['http', 'https']) {
+    const alias = await worker.fetch(new Request(`${scheme}://${host}/about/?a=1`), env, {});
+    assert.deepEqual([alias.status, alias.headers.get('location')], [301, 'https://metivryx.com/about/?a=1']);
+  }
+  const page = await worker.fetch(new Request(`${ORIGIN}/about/?a=1`), env, {});
+  assert.deepEqual([page.status, page.headers.get('X-Robots-Tag')], [200, null]); // no loop, and not hidden from search
+  const review = await worker.fetch(new Request('https://x-metivryx.nielsenj.workers.dev/'), env, {});
+  assert.equal(review.headers.get('X-Robots-Tag'), 'noindex');
   const r = await worker.fetch(new Request('https://www.metivryx.com/contact/?a=1'), env, {});
   assert.equal(r.status, 301);
   assert.equal(r.headers.get('location'), 'https://metivryx.com/contact/?a=1');
   assert.equal(await (await worker.fetch(new Request(`${ORIGIN}/`), env, {})).text(), 'page');
+});
+test('the privacy policy states the retention the daily job uses', () => {
+  const { retentionDays } = JSON.parse(readFileSync(new URL('../site/release.json', import.meta.url), 'utf8'));
+  assert.equal(retentionDays, RETENTION_DAYS);
+  assert.match(readFileSync(new URL('../public/privacy/index.html', import.meta.url), 'utf8'), new RegExp(`more than ${RETENTION_DAYS} days old`));
 });

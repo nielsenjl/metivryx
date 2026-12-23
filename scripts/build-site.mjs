@@ -1,16 +1,25 @@
 // Static site builder (no dependencies). Run: node scripts/build-site.mjs
 // Reads site/ (CSS, partials) and writes HTML into public/. Output is committed, so
 // Cloudflare needs no build step. Copy source: Drive COPY-DRAFT-v0.2.md (approved services).
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const out = (p) => join(root, 'public', p);
+const outDir = process.env.OUT || join(root, 'public');
+const out = (p) => join(outDir, p);
+// site/release.json is the one switch for release. While "operator" (the registered company name) or
+// "effective" (YYYY-MM-DD) is empty, Privacy stays a marked draft and Contact and Privacy stay noindex.
+// Rehearse without touching public/:  OUT=/tmp/x RELEASE='{"operator":"Example LLC","effective":"2027-01-01"}' node scripts/build-site.mjs
+if (process.env.RELEASE && !process.env.OUT) throw new Error('RELEASE is for rehearsals: set OUT too');
+const REL = { ...JSON.parse(readFileSync(join(root, 'site/release.json'), 'utf8')), ...JSON.parse(process.env.RELEASE || '{}') };
+const RELEASED = !!(REL.operator && REL.effective);
+const OPERATOR = REL.operator ? REL.operator.replace(/&/g, '&amp;').replace(/</g, '&lt;') : '[registered company name]';
+const EFFECTIVE = REL.effective ? new Date(`${REL.effective}T12:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }) : '[release date]';
 const ORIGIN = 'https://metivryx.com';
 const TAG = 'Intelligent Optimization. Measurable Results.';
-const DATE = '2026-12-22';
+const DATE = REL.effective || '2026-12-23';
 const CSS_V = createHash('sha256').update(readFileSync(join(root, 'site/site.css'))).digest('hex').slice(0, 10);
 const JS_V = createHash('sha256').update(readFileSync(join(root, 'site/contact.js'))).digest('hex').slice(0, 10);
 const ASK = 'Request a free assessment';
@@ -43,7 +52,7 @@ const SERVICES = [
   ['Security and configuration review', 'Review observable HTTPS, redirects, response headers and other agreed configuration checks. This is a scoped review, not penetration testing, a vulnerability-free guarantee or a security certification.', 'A scoped check of HTTPS, headers and configuration.'],
   ['Optimization roadmap', 'Turn findings into a practical backlog with supporting evidence, impact, estimated effort, dependencies and a suggested order of work. Separate confirmed defects from hypotheses and untested areas.', 'A prioritized plan, with evidence for every item.'],
   ['Hands-on implementation and repairs', 'Choose advisory support for your existing developer or engage METIVRYX to implement agreed improvements. Changes require authorization, appropriate access, controlled testing and release approval.', 'Advisory support, or we make the agreed fixes.'],
-  ['Ongoing monitoring and retesting', 'Revisit agreed measurements and customer journeys over time, identify regressions and validate completed repairs. Monitoring frequency, coverage and reporting are agreed for each engagement; continuous or real-time coverage is not implied.', 'Retest on an agreed schedule and catch regressions.'],
+  ['Ongoing monitoring and retesting', 'Ongoing monitoring is planned. You can request a one-time retest of an agreed change.', 'Ongoing monitoring is planned. You can request a one-time retest of an agreed change.'],
 ];
 
 const STEPS = [
@@ -51,7 +60,7 @@ const STEPS = [
   ['Analyze', 'Examine the agreed website sample using appropriate tools, manual checks and AI-assisted review where useful. Capture reproducible evidence and baseline measurements. Identify what passed, failed, was blocked or remains untested.'],
   ['Prioritize', 'Explain why each finding matters. Rank work by likely impact, severity, effort and dependencies. Separate urgent blockers from longer-term opportunities and make uncertainty explicit.'],
   ['Optimize', 'Translate the findings into an actionable plan. Where implementation is agreed, make approved changes in a controlled environment and check for unintended effects. An audit alone does not authorize changes to your website.'],
-  ['Validate', 'Repeat comparable tests, check related journeys for regressions and document what changed. Report remaining risks and unavailable measurements. Monitor longer-term search or business outcomes only when relevant data and scope permit.'],
+  ['Validate', 'Repeat comparable tests, check related journeys for regressions and document what changed. Report remaining risks and unavailable measurements. Review longer-term search or business outcomes only when relevant data and scope permit.'],
 ];
 
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -85,7 +94,7 @@ PAGES.push({
 
   <h2>Our first case study is our own website</h2>
   <p>We are applying the same audit framework to metivryx.com. Our <a href="/case-study/">case study</a> will document the testing conditions, findings and measured outcomes when the audit is complete.</p>
-  <p>We can provide an audit and roadmap for your existing team, implement authorized repairs, or arrange ongoing monitoring and retesting.</p>
+  <p>We can give your developer a repair plan or make an agreed fix and check it again.</p>
   <div class="btns">${cta('/contact/', ASK)}${cta('/about/', 'About METIVRYX', true)}</div>
 </div>`,
   ld: [],
@@ -102,7 +111,7 @@ PAGES.push({
 <ul class="card-grid" id="top-services">${SERVICES.map(([n, , s]) => `<li><a class="card" href="#${slug(n)}"><span class="card-title">${n}</span><span class="card-text">${s}</span><span class="card-more" aria-hidden="true">Read more ↓</span></a></li>`).join('')}</ul>
 ${SERVICES.map(([n, d]) => `<h2 id="${slug(n)}">${n}</h2><p>${d}</p><p class="back"><a href="#top-services">Back to all services ↑</a></p>`).join('')}
 <h2>Choose the support that fits your business</h2>
-<p>We offer both audit and advisory engagements and hands-on implementation, depending on your requirements. Ongoing monitoring and retesting can be scoped separately. See <a href="/methodology/">how we work</a>, then <a href="/contact/">discuss your website</a>.</p>
+<p>We offer both audit and advisory engagements and hands-on implementation, depending on your requirements. See <a href="/methodology/">how we work</a>, then <a href="/contact/">discuss your website</a>.</p>
 ${faqHtml(['audit', 'looks', 'ai', 'aiseo', 'fix'])}
 <div class="btns">${cta('/contact/', ASK)}${cta('/methodology/', 'Our methodology', true)}</div>`,
   faq: ['audit', 'looks', 'ai', 'aiseo', 'fix'],
@@ -128,7 +137,7 @@ ${faqHtml(['access', 'cost', 'worked'])}
 PAGES.push({
   path: '/case-study/', noindex: true,
   title: 'METIVRYX Website Audit Case Study',
-  desc: 'Explore the METIVRYX website audit methodology, documented findings and before-and-after measurements from our own website.',
+  desc: 'See how METIVRYX plans to test its own website, record changes and report limitations. Testing is in progress.',
   h1: 'Our first case study: metivryx.com',
   lede: 'METIVRYX is applying its own website audit framework to metivryx.com. The case study will document the baseline, approved changes and follow-up measurements once testing is complete.',
   crumb: 'Case study',
@@ -170,26 +179,27 @@ PAGES.push({
 const FIELDS = [
   ['name', 'Your name', 'type="text" autocomplete="name" maxlength="100" required'],
   ['email', 'Email address', 'type="email" autocomplete="email" maxlength="254" required'],
-  ['website', 'Website address', 'type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="500" required', 'For example, https://example.com'],
+  ['website', 'Page address', 'type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="500" required', 'The one public page you want us to look at. For example, https://example.com/quote'],
   ['business', 'Business name (optional)', 'type="text" autocomplete="organization" maxlength="150"'],
-  ['goals', 'What would you like your website to do better? (optional)', 'rows="5" maxlength="2000"', 'Do not include passwords, access tokens, customer records or other sensitive information.'],
+  ['goals', 'What should a customer be able to do on that page? (optional)', 'rows="5" maxlength="2000"', 'For example, find your phone number or reach your quote form. Do not include passwords, access tokens, customer records or other sensitive information.'],
 ];
 const field = ([n, label, attrs, hint]) => {
   const common = `id="f-${n}" name="${n}" aria-describedby="${hint ? `${n}-hint ` : ''}${n}-error" ${attrs}`;
   return `<div class="field"><label for="f-${n}">${label}</label>${hint ? `<p class="hint" id="${n}-hint">${hint}</p>` : ''}${n === 'goals' ? `<textarea ${common}></textarea>` : `<input ${common}>`}<p class="field-error" id="${n}-error"></p></div>`;
 };
 
-// noindex on Contact and Privacy comes off at release, once the form is connected and the policy is approved.
+// Contact and Privacy become indexable and join the sitemap only when site/release.json is filled in.
 PAGES.push({
-  path: '/contact/', noindex: true, script: `/contact.js?v=${JS_V}`,
+  path: '/contact/', noindex: !RELEASED, script: `/contact.js?v=${JS_V}`,
   title: 'Request a Free Website Assessment | METIVRYX',
-  desc: 'Request a free, limited preliminary assessment of your website from METIVRYX. Tell us your website address and what you want to improve.',
+  desc: 'Request a free assessment of one public page and one customer action. METIVRYX replies with up to two findings by email.',
   h1: 'Request a free preliminary assessment.',
-  lede: 'Tell us about your website and what you want it to do better. The preliminary assessment is a free, limited first look. A full audit is a separate paid service, and we agree on scope and cost before any of that work begins.',
+  lede: "Choose one public page and one action, such as finding your phone number or reaching your quote form. We'll email up to two findings in one reply. The free assessment does not include calls, form submissions, repairs or a full audit.",
   crumb: 'Contact',
   body: () => `
 <noscript><style>#assess{display:none!important}</style><div class="notice"><strong>This form needs JavaScript.</strong> You can email <a href="mailto:contact@metivryx.com">contact@metivryx.com</a> instead.</div></noscript>
-<div class="notice" id="assess-closed" hidden><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
+<div class="notice" id="assess-closed" tabindex="-1" hidden><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
+<div id="assess-trouble" role="status"></div>
 <form id="assess" class="form" method="post" action="/api/assessment" novalidate>
 <div class="notice bad" id="assess-errors" role="group" aria-labelledby="assess-errors-title" tabindex="-1" hidden><strong id="assess-errors-title">Please check these fields</strong><ul class="plain"></ul></div>
 ${FIELDS.map(field).join('\n')}
@@ -200,20 +210,20 @@ ${FIELDS.map(field).join('\n')}
 </form>
 <div class="notice" id="assess-done" tabindex="-1" hidden><strong>Thank you. Your assessment request has been received.</strong> Submitting a request does not authorize testing or changes to your website.</div>
 <h2>What happens next</h2>
-<p>A person reads your request and replies by email to agree on what the preliminary assessment will cover. Submitting this form does not start any testing, and it does not authorize testing or changes to a website.</p>`,
+<p>Your request alone doesn't give us permission to test or change your site. We'll confirm the page, action and permission with you first. We'll agree on the scope and cost of any paid work before it begins.</p>`,
 });
 
 PAGES.push({
-  path: '/privacy/', noindex: true,
+  path: '/privacy/', noindex: !RELEASED,
   title: 'Privacy Policy | METIVRYX',
   desc: 'Learn how METIVRYX handles website inquiries, technical information, service providers and privacy requests.',
   h1: 'Privacy Policy',
-  lede: 'This policy explains how Metivryx LLC (METIVRYX, we or us) handles information provided through metivryx.com, why it is used and how to contact us about privacy.',
+  lede: `Effective ${EFFECTIVE}. ${OPERATOR}, trading as METIVRYX, uses the information you send to answer your request and discuss services you ask about.`,
   crumb: 'Privacy',
   body: () => `
-<div class="notice"><strong>Draft for review.</strong> This policy is not final. Registration of Metivryx LLC, the 12-month retention period and the effective date are still to be confirmed before release.</div>
+${RELEASED ? '' : '<div class="notice"><strong>Draft for review.</strong> This policy is not final. The company name, the effective date and how long we keep requests are still to be confirmed before release.</div>'}
 <h2>Information we collect</h2>
-<p>When you request a preliminary assessment, we collect your name, email address and website address, and your business name and goals if you choose to give them. Please do not send passwords, access tokens, customer records or other sensitive information.</p>
+<p>When you request a preliminary assessment, we collect your name, email address and the page address you want checked, and your business name and goals if you choose to give them. Please do not send passwords, access tokens, customer records or other sensitive information.</p>
 <p>Hosting and security systems process technical information, such as IP addresses, browser details and request logs, to deliver and protect the website. To limit repeated submissions, we store a coded form of your IP address with your request and remove it within about two days. We do not store the IP address itself with your request.</p>
 <h2>How information is used</h2>
 <p>We use your request to respond to you and discuss potential services. We use technical information to operate, protect and troubleshoot the website. Submitting a request does not authorize an audit, testing or changes to your website.</p>
@@ -222,11 +232,11 @@ PAGES.push({
 <h2>Cookies and analytics</h2>
 <p>We do not use advertising or analytics cookies. The security check on the request form may use technologies it needs to detect automated activity.</p>
 <h2>Retention and security</h2>
-<p>We delete assessment requests from our website database after 12 months. Email correspondence may be kept longer where needed to provide services or meet legal obligations. No online system can guarantee absolute security.</p>
+<p>Each day we delete requests more than ${REL.retentionDays} days old from our website database. We remove the coded address used to limit repeat requests within about two days. Emails are stored separately and may be kept longer when needed to provide services or meet legal obligations. No online system can guarantee absolute security.</p>
 <h2>Your choices and rights</h2>
 <p>Depending on applicable law, you may have rights to access, correct or delete personal information or object to certain uses. Contact us to make a privacy request, including asking us to delete your assessment request sooner.</p>
 <h2>Contact and updates</h2>
-<p>For privacy questions, email Metivryx LLC at <a href="mailto:contact@metivryx.com">contact@metivryx.com</a>. We will update this policy when our practices change and show the effective date.</p>`,
+<p>For privacy questions, email us at <a href="mailto:contact@metivryx.com">contact@metivryx.com</a>. We will update this policy when our practices change and show the effective date.</p>`,
 });
 
 function shell(p) {
@@ -300,12 +310,15 @@ for (const p of PAGES) {
   const html = shell(p);
   const h1s = (html.match(/<h1[ >]/g) || []).length;
   if (h1s !== 1) throw new Error(`${p.path}: ${h1s} h1`);
+  if (RELEASED && /\[(registered|release)|Draft for review/.test(html)) throw new Error(`${p.path}: placeholder left in a release build`);
   if (p.title.length > 60) console.warn(`title too long (${p.title.length}): ${p.path}`);
   if (p.desc.length > 160) console.warn(`description too long (${p.desc.length}): ${p.path}`);
   const dir = p.path === '/' ? out('') : out(p.path);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), html);
 }
+// A rehearsal build gets the rest of the site too, so it can be served and tested.
+if (process.env.OUT) cpSync(join(root, 'public'), outDir, { recursive: true, filter: (f) => !f.endsWith('.html') || f.endsWith('404.html') });
 copyFileSync(join(root, 'site/site.css'), out('site.css'));
 copyFileSync(join(root, 'site/contact.js'), out('contact.js'));
 
