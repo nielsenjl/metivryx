@@ -3,14 +3,14 @@
 Status: **draft, not approved.** Nothing here happens without Jason's explicit approval of the exact commit.
 
 ## Still needed from Jason
-- [ ] Registered legal name (DBA or LLC) for the privacy policy
+- [ ] Metivryx LLC registered with Utah (name chosen by Jason 2026-12-22; do not publish it as an LLC before the filing is approved)
 - [ ] 12-month retention confirmed
 - [ ] contact@metivryx.com receives mail sent from another address
 - [ ] ChatGPT's independent check reviewed
 - [ ] Starter price, one-page agreement and payment method (needed before the first paid job, not to open the site)
 
 ## Final edits on the branch, once the above is settled
-- [ ] Privacy: remove the draft notice, add the legal name and effective date
+- [ ] Privacy: remove the draft notice, match the exact registered name, add the effective date
 - [ ] Remove `noindex` from Contact and Privacy, rebuild, and check both appear in `sitemap.xml`. Case study stays `noindex`.
 - [ ] `wrangler.jsonc`: add top-level `vars`, `d1_databases` and `send_email` for the live site. The `previews` block does not apply to it.
 

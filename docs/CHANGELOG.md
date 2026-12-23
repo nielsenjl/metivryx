@@ -7,7 +7,7 @@
 - Phones: smaller sphere so the request button is on the first screen; the pause button no longer covers text, and works while the sphere is scrolled away.
 - Review copy connected to its own D1 database, Turnstile widget and email alert (Jason approved). Production has none of these.
 - Contact page no longer jumps while loading. Test results, release checklist and undo plan: docs/RELEASE-1.0.md.
-- Privacy draft names Jason L. Nielsen as operator and contact@metivryx.com. Contact and Privacy stay `noindex` until release. 12-month retention is proposed, not confirmed.
+- Privacy draft names Metivryx LLC (registration pending) as operator and contact@metivryx.com. Contact and Privacy stay `noindex` until release. 12-month retention is proposed, not confirmed.
 
 ## 2026-12-19 · Claude · branch `feature/full-site` (review only, not on main)
 - Built Home, Services, Methodology, Case study, About, Contact and Privacy from COPY-DRAFT-v0.2 via `scripts/build-site.mjs`. Shared `site.css`, one H1 per page, unique titles and descriptions, breadcrumb and FAQ structured data, internal links, updated llms.txt.

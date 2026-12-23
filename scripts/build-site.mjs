@@ -208,10 +208,10 @@ PAGES.push({
   title: 'Privacy Policy | METIVRYX',
   desc: 'Learn how METIVRYX handles website inquiries, technical information, service providers and privacy requests.',
   h1: 'Privacy Policy',
-  lede: 'This policy explains how Jason L. Nielsen, operating as METIVRYX, handles information provided through metivryx.com, why it is used and how to contact us about privacy.',
+  lede: 'This policy explains how Metivryx LLC (METIVRYX, we or us) handles information provided through metivryx.com, why it is used and how to contact us about privacy.',
   crumb: 'Privacy',
   body: () => `
-<div class="notice"><strong>Draft for review.</strong> This policy is not final. The business registration, 12-month retention period, contact address and effective date are still to be confirmed before release.</div>
+<div class="notice"><strong>Draft for review.</strong> This policy is not final. Registration of Metivryx LLC, the 12-month retention period and the effective date are still to be confirmed before release.</div>
 <h2>Information we collect</h2>
 <p>When you request a preliminary assessment, we collect your name, email address and website address, and your business name and goals if you choose to give them. Please do not send passwords, access tokens, customer records or other sensitive information.</p>
 <p>Hosting and security systems process technical information, such as IP addresses, browser details and request logs, to deliver and protect the website. To limit repeated submissions, we store a coded form of your IP address with your request and remove it within about two days. We do not store the IP address itself with your request.</p>
@@ -226,7 +226,7 @@ PAGES.push({
 <h2>Your choices and rights</h2>
 <p>Depending on applicable law, you may have rights to access, correct or delete personal information or object to certain uses. Contact us to make a privacy request, including asking us to delete your assessment request sooner.</p>
 <h2>Contact and updates</h2>
-<p>For privacy questions, email <a href="mailto:contact@metivryx.com">contact@metivryx.com</a>. We will update this policy when our practices change and show the effective date.</p>`,
+<p>For privacy questions, email Metivryx LLC at <a href="mailto:contact@metivryx.com">contact@metivryx.com</a>. We will update this policy when our practices change and show the effective date.</p>`,
 });
 
 function shell(p) {
