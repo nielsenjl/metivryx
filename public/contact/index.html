@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Request a Website Audit | METIVRYX</title>
-<meta name="description" content="Tell METIVRYX about your website, business goals and concerns to discuss an appropriate audit scope and next steps.">
+<title>Request a Free Website Assessment | METIVRYX</title>
+<meta name="description" content="Request a free, limited preliminary assessment of your website from METIVRYX. Tell us your website address and what you want to improve.">
 <link rel="canonical" href="https://metivryx.com/contact/">
 <meta name="robots" content="noindex, follow">
-<meta property="og:title" content="Request a Website Audit | METIVRYX">
-<meta property="og:description" content="Tell METIVRYX about your website, business goals and concerns to discuss an appropriate audit scope and next steps.">
+<meta property="og:title" content="Request a Free Website Assessment | METIVRYX">
+<meta property="og:description" content="Request a free, limited preliminary assessment of your website from METIVRYX. Tell us your website address and what you want to improve.">
 <meta property="og:url" content="https://metivryx.com/contact/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="METIVRYX">
@@ -20,8 +20,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#030611">
-<link rel="stylesheet" href="/site.css?v=11e8e5f684">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://metivryx.com/"},{"@type":"ListItem","position":2,"name":"Contact","item":"https://metivryx.com/contact/"}]},{"@type":"WebPage","@id":"https://metivryx.com/contact/#webpage","url":"https://metivryx.com/contact/","name":"Request a Website Audit | METIVRYX","description":"Tell METIVRYX about your website, business goals and concerns to discuss an appropriate audit scope and next steps.","isPartOf":{"@id":"https://metivryx.com/#website"},"inLanguage":"en"}]}</script>
+<link rel="stylesheet" href="/site.css?v=07bced2a6e">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://metivryx.com/"},{"@type":"ListItem","position":2,"name":"Contact","item":"https://metivryx.com/contact/"}]},{"@type":"WebPage","@id":"https://metivryx.com/contact/#webpage","url":"https://metivryx.com/contact/","name":"Request a Free Website Assessment | METIVRYX","description":"Request a free, limited preliminary assessment of your website from METIVRYX. Tell us your website address and what you want to improve.","isPartOf":{"@id":"https://metivryx.com/#website"},"inLanguage":"en"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -49,15 +49,28 @@
           <path stroke="url(#xg)" d="M832 -6L944 106M944 -6L832 106"/>
         </g>
       </svg></a><nav class="nav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/services/">Services</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/case-study/">Case study</a></li><li><a href="/about/">About</a></li><li><a href="/contact/" aria-current="page">Contact</a></li></ul></nav></header>
-<main id="main"><div class="wrap"><header class="page-head"><h1>Let's understand your website.</h1><p class="lede">To request a METIVRYX website audit, share your website address, contact details and the business problem you want to solve. The next step is to agree on scope before any audit work begins.</p></header>
-<div class="notice"><strong>Audit requests are not open yet.</strong> We are finishing the request process and will open it here when it is ready. Until then, please check back soon.</div>
-<p>Tell us what you want your website to do better. Whether you are concerned about search visibility, slow pages or a confusing customer journey, your goals help determine where a review should start.</p>
-<p>Submitting an inquiry does not authorize testing or changes to a website. We agree on scope and permissions separately, and we ask that you never send passwords, access tokens, customer records or other sensitive information in an inquiry.</p>
-<p>In the meantime, read about our <a href="/services/">services</a> and <a href="/methodology/">methodology</a>. Our <a href="/privacy/">privacy policy</a> explains how we handle information.</p></div></main>
+<main id="main"><div class="wrap"><header class="page-head"><h1>Request a free preliminary assessment.</h1><p class="lede">Tell us about your website and what you want it to do better. The preliminary assessment is a free, limited first look. A full audit is a separate paid service, and we agree on scope and cost before any of that work begins.</p></header>
+<div class="notice" id="assess-closed"><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
+<form id="assess" class="form" novalidate hidden>
+<div class="notice bad" id="assess-errors" role="group" aria-labelledby="assess-errors-title" tabindex="-1" hidden><strong id="assess-errors-title">Please check these fields</strong><ul class="plain"></ul></div>
+<div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" aria-describedby="name-error" type="text" autocomplete="name" maxlength="100" required><p class="field-error" id="name-error"></p></div>
+<div class="field"><label for="f-email">Email address</label><input id="f-email" name="email" aria-describedby="email-error" type="email" autocomplete="email" maxlength="254" required><p class="field-error" id="email-error"></p></div>
+<div class="field"><label for="f-website">Website address</label><p class="hint" id="website-hint">For example, https://example.com</p><input id="f-website" name="website" aria-describedby="website-hint website-error" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="500" required><p class="field-error" id="website-error"></p></div>
+<div class="field"><label for="f-business">Business name (optional)</label><input id="f-business" name="business" aria-describedby="business-error" type="text" autocomplete="organization" maxlength="150"><p class="field-error" id="business-error"></p></div>
+<div class="field"><label for="f-goals">What would you like your website to do better? (optional)</label><p class="hint" id="goals-hint">Do not include passwords, access tokens, customer records or other sensitive information.</p><textarea id="f-goals" name="goals" aria-describedby="goals-hint goals-error" rows="5" maxlength="2000"></textarea><p class="field-error" id="goals-error"></p></div>
+<div id="assess-check"></div>
+<p class="hint">We use the information you submit to respond to your inquiry and discuss potential services. Read our <a href="/privacy/">Privacy Policy</a>.</p>
+<button type="submit" class="btn">Send request</button>
+<p id="assess-status" class="form-status" role="status"></p>
+</form>
+<div class="notice" id="assess-done" tabindex="-1" hidden><strong>Thank you. Your assessment request has been received.</strong> Submitting a request does not authorize testing or changes to your website.</div>
+<h2>What happens next</h2>
+<p>A person reads your request and replies by email to agree on what the preliminary assessment will cover. Submitting this form does not start any testing, and it does not authorize testing or changes to a website.</p></div></main>
 <footer class="site-footer"><div class="inner">
 <nav aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/services/">Services</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/case-study/">Case study</a></li><li><a href="/about/">About</a></li><li><a href="/contact/" aria-current="page">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></nav>
 <p>METIVRYX · Intelligent Optimization. Measurable Results.</p>
 <p>We do not guarantee search rankings, AI citations or business outcomes.</p>
 </div></footer>
+<script type="module" src="/contact.js?v=df9909d0c3"></script>
 </body>
 </html>

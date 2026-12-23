@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 · Claude · branch `feature/full-site` (review only; Jason approved building it)
+- Free preliminary assessment request form on Contact: `src/assessment.js` (`/api/assessment`), `site/contact.js`, `migrations/0001_assessment_requests.sql`. Turnstile, server checks, hourly limit, saved to D1 first, then an email alert. Submitted website addresses are never fetched. Tests: `node --test test/*.mjs`.
+- **Closed until connected.** Needs D1 `DB`, `send_email` binding `EMAIL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `ALERT_TO` and `REQUESTS_OPEN=true`. Set `ALERT_TO` and the secret in Cloudflare, not in this public repo.
+- Main buttons now say "Request a free assessment". The content security policy allows Turnstile.
+- Phones: smaller sphere so the request button is on the first screen; the pause button no longer covers text, and works while the sphere is scrolled away.
+- Privacy draft names Jason L. Nielsen as operator and contact@metivryx.com. Contact and Privacy stay `noindex` until release. 12-month retention is proposed, not confirmed.
+
 ## 2026-12-19 · Claude · branch `feature/full-site` (review only, not on main)
 - Built Home, Services, Methodology, Case study, About, Contact and Privacy from COPY-DRAFT-v0.2 via `scripts/build-site.mjs`. Shared `site.css`, one H1 per page, unique titles and descriptions, breadcrumb and FAQ structured data, internal links, updated llms.txt.
 - Case study, Contact and Privacy are `noindex` and not in the sitemap until ready. No case study numbers; no contact form (nonfunctional form not shown).

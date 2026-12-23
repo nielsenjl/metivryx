@@ -10,8 +10,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = (p) => join(root, 'public', p);
 const ORIGIN = 'https://metivryx.com';
 const TAG = 'Intelligent Optimization. Measurable Results.';
-const DATE = '2026-12-20';
+const DATE = '2026-12-22';
 const CSS_V = createHash('sha256').update(readFileSync(join(root, 'site/site.css'))).digest('hex').slice(0, 10);
+const JS_V = createHash('sha256').update(readFileSync(join(root, 'site/contact.js'))).digest('hex').slice(0, 10);
+const ASK = 'Request a free assessment';
 const core = readFileSync(join(root, 'site/partials/core.html'), 'utf8');
 const wordmark = readFileSync(join(root, 'site/partials/wordmark.svg'), 'utf8');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -65,7 +67,8 @@ PAGES.push({
   <div class="brand" role="img" aria-label="METIVRYX">${wordmark.replace('role="img" aria-label="METIVRYX"', 'aria-hidden="true"')}</div>
   <h1>${TAG}</h1>
   <p class="soon">METIVRYX is a website optimization consultancy focused on identifying technical barriers, improving digital experiences and helping businesses become easier to discover through search and AI-powered tools.</p>
-  <div class="btns">${cta('/services/', 'Explore our services')}${cta('/methodology/', 'Explore our methodology', true)}</div>
+  <div class="btns">${cta('/contact/', ASK)}${cta('/services/', 'Explore our services', true)}</div>
+  <button type="button" class="pause" id="pause">Pause animation</button>
 </section>
 <div class="wrap home-body">
   <h2>See what is holding your website back</h2>
@@ -83,7 +86,7 @@ PAGES.push({
   <h2>Our first case study is our own website</h2>
   <p>We are applying the same audit framework to metivryx.com. Our <a href="/case-study/">case study</a> will document the testing conditions, findings and measured outcomes when the audit is complete.</p>
   <p>We can provide an audit and roadmap for your existing team, implement authorized repairs, or arrange ongoing monitoring and retesting.</p>
-  <div class="btns">${cta('/services/', 'Explore our services')}${cta('/about/', 'About METIVRYX', true)}</div>
+  <div class="btns">${cta('/contact/', ASK)}${cta('/about/', 'About METIVRYX', true)}</div>
 </div>`,
   ld: [],
 });
@@ -101,7 +104,7 @@ ${SERVICES.map(([n, d]) => `<h2 id="${slug(n)}">${n}</h2><p>${d}</p><p class="ba
 <h2>Choose the support that fits your business</h2>
 <p>We offer both audit and advisory engagements and hands-on implementation, depending on your requirements. Ongoing monitoring and retesting can be scoped separately. See <a href="/methodology/">how we work</a>, then <a href="/contact/">discuss your website</a>.</p>
 ${faqHtml(['audit', 'looks', 'ai', 'aiseo', 'fix'])}
-<div class="btns">${cta('/contact/', 'Discuss your website')}${cta('/methodology/', 'Our methodology', true)}</div>`,
+<div class="btns">${cta('/contact/', ASK)}${cta('/methodology/', 'Our methodology', true)}</div>`,
   faq: ['audit', 'looks', 'ai', 'aiseo', 'fix'],
 });
 
@@ -118,7 +121,7 @@ PAGES.push({
 <p>AI can help organize observations and identify patterns worth investigating. It does not replace evidence, judgment or approval. Findings should be traceable to a test or observation, not simply a model's opinion.</p>
 <p>Every finding separates what we observed, what we infer from it, and what we could not test. See the <a href="/services/">services</a> this method supports, or follow our <a href="/case-study/">own case study</a>.</p>
 ${faqHtml(['access', 'cost', 'worked'])}
-<div class="btns">${cta('/contact/', 'Request an audit')}${cta('/services/', 'Explore services', true)}</div>`,
+<div class="btns">${cta('/contact/', ASK)}${cta('/services/', 'Explore services', true)}</div>`,
   faq: ['access', 'cost', 'worked'],
 });
 
@@ -163,18 +166,40 @@ PAGES.push({
 <div class="btns">${cta('/methodology/', 'Learn how we work')}${cta('/services/', 'Explore services', true)}</div>`,
 });
 
+// name, label, input attributes, hint
+const FIELDS = [
+  ['name', 'Your name', 'type="text" autocomplete="name" maxlength="100" required'],
+  ['email', 'Email address', 'type="email" autocomplete="email" maxlength="254" required'],
+  ['website', 'Website address', 'type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="500" required', 'For example, https://example.com'],
+  ['business', 'Business name (optional)', 'type="text" autocomplete="organization" maxlength="150"'],
+  ['goals', 'What would you like your website to do better? (optional)', 'rows="5" maxlength="2000"', 'Do not include passwords, access tokens, customer records or other sensitive information.'],
+];
+const field = ([n, label, attrs, hint]) => {
+  const common = `id="f-${n}" name="${n}" aria-describedby="${hint ? `${n}-hint ` : ''}${n}-error" ${attrs}`;
+  return `<div class="field"><label for="f-${n}">${label}</label>${hint ? `<p class="hint" id="${n}-hint">${hint}</p>` : ''}${n === 'goals' ? `<textarea ${common}></textarea>` : `<input ${common}>`}<p class="field-error" id="${n}-error"></p></div>`;
+};
+
+// noindex on Contact and Privacy comes off at release, once the form is connected and the policy is approved.
 PAGES.push({
-  path: '/contact/', noindex: true,
-  title: 'Request a Website Audit | METIVRYX',
-  desc: 'Tell METIVRYX about your website, business goals and concerns to discuss an appropriate audit scope and next steps.',
-  h1: "Let's understand your website.",
-  lede: 'To request a METIVRYX website audit, share your website address, contact details and the business problem you want to solve. The next step is to agree on scope before any audit work begins.',
+  path: '/contact/', noindex: true, script: `/contact.js?v=${JS_V}`,
+  title: 'Request a Free Website Assessment | METIVRYX',
+  desc: 'Request a free, limited preliminary assessment of your website from METIVRYX. Tell us your website address and what you want to improve.',
+  h1: 'Request a free preliminary assessment.',
+  lede: 'Tell us about your website and what you want it to do better. The preliminary assessment is a free, limited first look. A full audit is a separate paid service, and we agree on scope and cost before any of that work begins.',
   crumb: 'Contact',
   body: () => `
-<div class="notice"><strong>Audit requests are not open yet.</strong> We are finishing the request process and will open it here when it is ready. Until then, please check back soon.</div>
-<p>Tell us what you want your website to do better. Whether you are concerned about search visibility, slow pages or a confusing customer journey, your goals help determine where a review should start.</p>
-<p>Submitting an inquiry does not authorize testing or changes to a website. We agree on scope and permissions separately, and we ask that you never send passwords, access tokens, customer records or other sensitive information in an inquiry.</p>
-<p>In the meantime, read about our <a href="/services/">services</a> and <a href="/methodology/">methodology</a>. Our <a href="/privacy/">privacy policy</a> explains how we handle information.</p>`,
+<div class="notice" id="assess-closed"><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
+<form id="assess" class="form" novalidate hidden>
+<div class="notice bad" id="assess-errors" role="group" aria-labelledby="assess-errors-title" tabindex="-1" hidden><strong id="assess-errors-title">Please check these fields</strong><ul class="plain"></ul></div>
+${FIELDS.map(field).join('\n')}
+<div id="assess-check"></div>
+<p class="hint">We use the information you submit to respond to your inquiry and discuss potential services. Read our <a href="/privacy/">Privacy Policy</a>.</p>
+<button type="submit" class="btn">Send request</button>
+<p id="assess-status" class="form-status" role="status"></p>
+</form>
+<div class="notice" id="assess-done" tabindex="-1" hidden><strong>Thank you. Your assessment request has been received.</strong> Submitting a request does not authorize testing or changes to your website.</div>
+<h2>What happens next</h2>
+<p>A person reads your request and replies by email to agree on what the preliminary assessment will cover. Submitting this form does not start any testing, and it does not authorize testing or changes to a website.</p>`,
 });
 
 PAGES.push({
@@ -182,24 +207,25 @@ PAGES.push({
   title: 'Privacy Policy | METIVRYX',
   desc: 'Learn how METIVRYX handles website inquiries, technical information, service providers and privacy requests.',
   h1: 'Privacy Policy',
-  lede: 'This policy explains how METIVRYX handles information provided through its website, why that information is used and how visitors can ask questions about their privacy.',
+  lede: 'This policy explains how Jason L. Nielsen, operating as METIVRYX, handles information provided through metivryx.com, why it is used and how to contact us about privacy.',
   crumb: 'Privacy',
   body: () => `
-<div class="notice"><strong>Draft for review.</strong> This policy is not final. The operator name, contact details, effective date and legal review are still to be confirmed, and it will be updated before the site is released.</div>
+<div class="notice"><strong>Draft for review.</strong> This policy is not final. The business registration, 12-month retention period, contact address and effective date are still to be confirmed before release.</div>
 <h2>Information we collect</h2>
-<p>This website does not currently have a form that collects personal information. When audit requests open, we will collect the information you choose to provide, such as your name, email address, business name, website URL and message. Website hosting and security systems may process technical information such as IP addresses, browser information and request logs to deliver and protect the site.</p>
+<p>When you request a preliminary assessment, we collect your name, email address and website address, and your business name and goals if you choose to give them. Please do not send passwords, access tokens, customer records or other sensitive information.</p>
+<p>Hosting and security systems process technical information, such as IP addresses, browser details and request logs, to deliver and protect the website. To limit repeated submissions, we store a coded form of your IP address with your request and remove it within about two days. We do not store the IP address itself with your request.</p>
 <h2>How information is used</h2>
-<p>We use inquiry information to respond to requests, discuss potential engagements and communicate about agreed services. Technical information may be used to operate, secure and troubleshoot the website.</p>
-<h2>Service providers and AI tools</h2>
-<p>This website is hosted on Cloudflare. Service providers may process information on our behalf to support hosting, security, communications and website measurement. Any use of client information in AI-assisted audit work must be addressed in the agreed engagement scope.</p>
+<p>We use your request to respond to you and discuss potential services. We use technical information to operate, protect and troubleshoot the website. Submitting a request does not authorize an audit, testing or changes to your website.</p>
+<h2>Service providers</h2>
+<p>Cloudflare hosts this website, stores assessment requests and delivers our request alerts. The request form uses Cloudflare Turnstile to tell people from automated spam, which involves processing technical information such as your IP address and browser details. Request alerts and our replies are also handled by our email provider. We may disclose information where the law requires it.</p>
 <h2>Cookies and analytics</h2>
-<p>This site does not currently set cookies or use analytics. If that changes, this section will describe what is used, why and what choices you have.</p>
+<p>We do not use advertising or analytics cookies. The security check on the request form may use technologies it needs to detect automated activity.</p>
 <h2>Retention and security</h2>
-<p>We aim to limit information collection to what is needed for the stated purposes and use appropriate safeguards. No online system can guarantee absolute security.</p>
+<p>We delete assessment requests from our website database after 12 months. Email correspondence may be kept longer where needed to provide services or meet legal obligations. No online system can guarantee absolute security.</p>
 <h2>Your choices and rights</h2>
-<p>Depending on applicable law, you may have rights to access, correct or delete personal information or object to certain processing. Contact us to discuss a privacy request.</p>
+<p>Depending on applicable law, you may have rights to access, correct or delete personal information or object to certain uses. Contact us to make a privacy request, including asking us to delete your assessment request sooner.</p>
 <h2>Contact and updates</h2>
-<p>A monitored privacy contact will be listed here before release. We will update this policy when our practices change and indicate the effective date.</p>`,
+<p>For privacy questions, email <a href="mailto:contact@metivryx.com">contact@metivryx.com</a>. We will update this policy when our practices change and show the effective date.</p>`,
 });
 
 function shell(p) {
@@ -248,15 +274,19 @@ function shell(p) {
 <nav aria-label="Footer"><ul><li><a href="/">Home</a></li>${nav}<li><a href="/privacy/"${p.path === '/privacy/' ? ' aria-current="page"' : ''}>Privacy</a></li></ul></nav>
 <p>METIVRYX · ${TAG}</p>
 <p>We do not guarantee search rankings, AI citations or business outcomes.</p>
-</div></footer>${p.home ? `
-<button type="button" class="pause" id="pause" aria-pressed="false">Pause animation</button>
+</div></footer>${p.script ? `
+<script type="module" src="${p.script}"></script>` : ''}${p.home ? `
 <script type="module">
 import '/neural-core.js';
 {
-  const core = document.querySelector('metivryx-neural-core'), b = document.getElementById('pause');
-  const sync = () => { const p = core.core?.paused ?? true; b.textContent = p ? 'Play animation' : 'Pause animation'; b.setAttribute('aria-pressed', String(p)); };
-  b.addEventListener('click', () => { const c = core.core; if (!c) return; c.paused ? c.resume() : c.pause(); sync(); });
-  core.addEventListener('neuralcore:stats', sync); sync();
+  // Follows what the visitor chose, not whether the sphere is on screen right now (it also rests while scrolled away).
+  const host = document.querySelector('metivryx-neural-core'), b = document.getElementById('pause');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !reduce.matches;
+  const label = () => { b.textContent = playing ? 'Pause animation' : 'Play animation'; };
+  b.addEventListener('click', () => { if (!host.core) return; playing = !playing; playing ? host.core.resume() : host.core.pause(); label(); });
+  reduce.addEventListener('change', () => { playing = !reduce.matches; label(); });
+  label();
 }
 </script>` : ''}
 </body>
@@ -276,6 +306,7 @@ for (const p of PAGES) {
   writeFileSync(join(dir, 'index.html'), html);
 }
 copyFileSync(join(root, 'site/site.css'), out('site.css'));
+copyFileSync(join(root, 'site/contact.js'), out('contact.js'));
 
 // Sitemap lists only pages that are indexable
 const urls = PAGES.filter((p) => !p.noindex).map((p) => `  <url><loc>${ORIGIN}${p.path}</loc><lastmod>${DATE}</lastmod></url>`).join('\n');

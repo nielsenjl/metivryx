@@ -68,8 +68,8 @@ metivryx-neural-core[data-dragging] .nc-canvas{cursor:grabbing}
 .brand svg{width:100%;height:auto;display:block}
 .hero h1{font-size:clamp(20px,2.6vw,26px);font-weight:500;margin:14px 0 0;color:#c9d1f5;letter-spacing:.01em}
 .hero .soon{margin:10px 0 0;color:var(--mute);font-size:17px;max-width:620px}
-.pause{position:fixed;right:16px;bottom:16px;font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #2a3470;background:#0c1330;color:var(--plat);cursor:pointer;opacity:.75}
-.pause:hover,.pause:focus-visible{opacity:1}
+.pause{margin:20px 0 0;font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #2a3470;background:#0c1330;color:var(--plat);cursor:pointer}
+.pause:hover{border-color:#5a6bd0}
 .home-body .wrap>h2:first-child{margin-top:24px}
 
 a.card{display:block;text-decoration:none;color:inherit;transition:border-color .2s,background .2s}
@@ -80,3 +80,33 @@ a.card .card-more{display:block;margin-top:10px;font-size:14px;color:#a9bcff}
 h2[id]{scroll-margin-top:16px}
 p.back{margin:-4px 0 0;font-size:15px}
 ul.card-grid{list-style:none;padding:0}ul.card-grid li{display:flex}ul.card-grid li>a.card{flex:1}
+
+/* Assessment request form */
+[hidden]{display:none!important}
+.form{display:grid;gap:22px;margin:28px 0 0}
+.form p{margin:0}
+.field label{display:block;font-weight:650;margin:0 0 6px}
+.field input,.field textarea{width:100%;min-height:48px;padding:11px 14px;font:inherit;color:var(--plat);background:var(--panel);border:1px solid #6474c4;border-radius:10px}
+.field textarea{resize:vertical;line-height:1.5}
+.field [aria-invalid=true]{border-color:#ff9aa8}
+.field .hint{margin:0 0 6px}
+.hint{color:var(--mute);font-size:15px}
+.field-error:not(:empty){margin-top:6px;color:#ffb3bd;font-size:15px}
+.form .btn{border:0;font:inherit;font-weight:600;cursor:pointer;justify-self:start}
+.form .btn[aria-disabled=true]{filter:saturate(.4);cursor:progress}
+.form-status.bad{color:#ffb3bd}
+.notice.bad{border-color:#ff9aa8}
+.notice.bad ul{margin:8px 0 0}
+
+/* Phones: tighter menu and smaller sphere so the request button is on the first screen */
+@media (max-width:600px){
+  .site-header{padding:8px 12px}
+  .nav ul{gap:0}
+  .nav a{padding:0 6px;font-size:15px}
+  metivryx-neural-core{width:min(76vw,34svh)}
+  .brand{margin-top:-14px;width:min(78%,300px)}
+  .hero{min-height:0;padding-top:0}
+  .hero h1{font-size:19px;margin-top:12px}
+  .hero .soon{font-size:16px;line-height:1.5}
+  .hero .btns{justify-content:center;margin-top:18px}
+}

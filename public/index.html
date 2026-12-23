@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#030611">
-<link rel="stylesheet" href="/site.css?v=11e8e5f684">
+<link rel="stylesheet" href="/site.css?v=07bced2a6e">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://metivryx.com/#org","name":"METIVRYX","url":"https://metivryx.com/","logo":"https://metivryx.com/apple-touch-icon.png","slogan":"Intelligent Optimization. Measurable Results.","description":"AI-powered website intelligence and optimization consultancy."},{"@type":"WebSite","@id":"https://metivryx.com/#website","name":"METIVRYX","url":"https://metivryx.com/","publisher":{"@id":"https://metivryx.com/#org"},"inLanguage":"en"}]}</script>
 </head>
 <body class="home">
@@ -73,7 +73,8 @@
       </svg></div>
   <h1>Intelligent Optimization. Measurable Results.</h1>
   <p class="soon">METIVRYX is a website optimization consultancy focused on identifying technical barriers, improving digital experiences and helping businesses become easier to discover through search and AI-powered tools.</p>
-  <div class="btns"><a class="btn" href="/services/">Explore our services</a><a class="btn ghost" href="/methodology/">Explore our methodology</a></div>
+  <div class="btns"><a class="btn" href="/contact/">Request a free assessment</a><a class="btn ghost" href="/services/">Explore our services</a></div>
+  <button type="button" class="pause" id="pause">Pause animation</button>
 </section>
 <div class="wrap home-body">
   <h2>See what is holding your website back</h2>
@@ -91,21 +92,24 @@
   <h2>Our first case study is our own website</h2>
   <p>We are applying the same audit framework to metivryx.com. Our <a href="/case-study/">case study</a> will document the testing conditions, findings and measured outcomes when the audit is complete.</p>
   <p>We can provide an audit and roadmap for your existing team, implement authorized repairs, or arrange ongoing monitoring and retesting.</p>
-  <div class="btns"><a class="btn" href="/services/">Explore our services</a><a class="btn ghost" href="/about/">About METIVRYX</a></div>
+  <div class="btns"><a class="btn" href="/contact/">Request a free assessment</a><a class="btn ghost" href="/about/">About METIVRYX</a></div>
 </div></main>
 <footer class="site-footer"><div class="inner">
 <nav aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/services/">Services</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/case-study/">Case study</a></li><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></nav>
 <p>METIVRYX · Intelligent Optimization. Measurable Results.</p>
 <p>We do not guarantee search rankings, AI citations or business outcomes.</p>
 </div></footer>
-<button type="button" class="pause" id="pause" aria-pressed="false">Pause animation</button>
 <script type="module">
 import '/neural-core.js';
 {
-  const core = document.querySelector('metivryx-neural-core'), b = document.getElementById('pause');
-  const sync = () => { const p = core.core?.paused ?? true; b.textContent = p ? 'Play animation' : 'Pause animation'; b.setAttribute('aria-pressed', String(p)); };
-  b.addEventListener('click', () => { const c = core.core; if (!c) return; c.paused ? c.resume() : c.pause(); sync(); });
-  core.addEventListener('neuralcore:stats', sync); sync();
+  // Follows what the visitor chose, not whether the sphere is on screen right now (it also rests while scrolled away).
+  const host = document.querySelector('metivryx-neural-core'), b = document.getElementById('pause');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !reduce.matches;
+  const label = () => { b.textContent = playing ? 'Pause animation' : 'Play animation'; };
+  b.addEventListener('click', () => { if (!host.core) return; playing = !playing; playing ? host.core.resume() : host.core.pause(); label(); });
+  reduce.addEventListener('change', () => { playing = !reduce.matches; label(); });
+  label();
 }
 </script>
 </body>
