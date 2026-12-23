@@ -56,6 +56,7 @@ form.addEventListener('submit', async (e) => {
   if (button.getAttribute('aria-disabled') === 'true') return;
   say('');
   if (showErrors(check())) return;
+  await ready;
   if (!open) return say(PROBLEM.closed, true);
   if (!token) return say(PROBLEM.challenge, true);
   button.setAttribute('aria-disabled', 'true');
@@ -99,10 +100,14 @@ function loadCheck(siteKey) {
   document.head.append(s);
 }
 
-try {
-  const state = await (await fetch('/api/assessment')).json();
-  open = state.open;
-  if (open) loadCheck(state.siteKey);
-  if (open || state.review) form.hidden = false; // the locked review copy shows the form even while closed
-} catch { /* leave the closed notice up */ }
-notice.hidden = open;
+// The form is on the page from the start, so nothing jumps when the answer arrives. It is hidden only if requests are closed.
+async function checkOpen() {
+  try {
+    const state = await (await fetch('/api/assessment', { signal: AbortSignal.timeout(10000) })).json();
+    open = state.open;
+    if (open) loadCheck(state.siteKey);
+    form.hidden = !open && !state.review; // the locked review copy shows the form even while closed
+  } catch { form.hidden = true; }
+  notice.hidden = open;
+}
+const ready = checkOpen();

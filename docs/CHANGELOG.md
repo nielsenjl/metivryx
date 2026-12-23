@@ -2,9 +2,11 @@
 
 ## 2026-12-22 · Claude · branch `feature/full-site` (review only; Jason approved building it)
 - Free preliminary assessment request form on Contact: `src/assessment.js` (`/api/assessment`), `site/contact.js`, `migrations/0001_assessment_requests.sql`. Turnstile, server checks, hourly limit, saved to D1 first, then an email alert. Submitted website addresses are never fetched. Tests: `node --test test/*.mjs`.
-- **Closed until connected.** Needs D1 `DB`, `send_email` binding `EMAIL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `ALERT_TO` and `REQUESTS_OPEN=true`. Set `ALERT_TO` and the secret in Cloudflare, not in this public repo.
+- **Closed on production.** To open, it needs D1 `DB`, `send_email` binding `EMAIL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `ALERT_TO` and `REQUESTS_OPEN=true`. Set `ALERT_TO` and the secret in Cloudflare, not in this public repo.
 - Main buttons now say "Request a free assessment". The content security policy allows Turnstile.
 - Phones: smaller sphere so the request button is on the first screen; the pause button no longer covers text, and works while the sphere is scrolled away.
+- Review copy connected to its own D1 database, Turnstile widget and email alert (Jason approved). Production has none of these.
+- Contact page no longer jumps while loading. Test results, release checklist and undo plan: docs/RELEASE-1.0.md.
 - Privacy draft names Jason L. Nielsen as operator and contact@metivryx.com. Contact and Privacy stay `noindex` until release. 12-month retention is proposed, not confirmed.
 
 ## 2026-12-19 · Claude · branch `feature/full-site` (review only, not on main)

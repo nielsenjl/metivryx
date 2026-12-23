@@ -94,6 +94,7 @@ ul.card-grid{list-style:none;padding:0}ul.card-grid li{display:flex}ul.card-grid
 .field-error:not(:empty){margin-top:6px;color:#ffb3bd;font-size:15px}
 .form .btn{border:0;font:inherit;font-weight:600;cursor:pointer;justify-self:start}
 .form .btn[aria-disabled=true]{filter:saturate(.4);cursor:progress}
+#assess-check{min-height:65px}
 .form-status.bad{color:#ffb3bd}
 .notice.bad{border-color:#ff9aa8}
 .notice.bad ul{margin:8px 0 0}

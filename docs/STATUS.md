@@ -10,7 +10,7 @@ Updated 2026-12-22 by Claude. Production = `main` and is **unchanged** by the wo
 
 ## In review (not live)
 - Branch `feature/full-site` holds the 7 pages. See docs/PREVIEW-REVIEW.md for results, open issues and decisions.
-- 2026-12-22: assessment request form built and tested with made-up data. It stays closed until Jason approves connecting the database, Turnstile and email.
+- 2026-12-22: assessment request form built and tested with made-up data. Connected and working on the locked review copy. Closed on production until release. See docs/RELEASE-1.0.md.
 
 ## Rules
 - Work only on `preview` and feature branches. No pushes or merges to `main`. No production DNS or Cloudflare changes. Free tools only.

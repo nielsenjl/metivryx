@@ -188,8 +188,9 @@ PAGES.push({
   lede: 'Tell us about your website and what you want it to do better. The preliminary assessment is a free, limited first look. A full audit is a separate paid service, and we agree on scope and cost before any of that work begins.',
   crumb: 'Contact',
   body: () => `
-<div class="notice" id="assess-closed"><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
-<form id="assess" class="form" novalidate hidden>
+<noscript><style>#assess{display:none!important}</style><div class="notice"><strong>This form needs JavaScript.</strong> You can email <a href="mailto:contact@metivryx.com">contact@metivryx.com</a> instead.</div></noscript>
+<div class="notice" id="assess-closed" hidden><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
+<form id="assess" class="form" method="post" action="/api/assessment" novalidate>
 <div class="notice bad" id="assess-errors" role="group" aria-labelledby="assess-errors-title" tabindex="-1" hidden><strong id="assess-errors-title">Please check these fields</strong><ul class="plain"></ul></div>
 ${FIELDS.map(field).join('\n')}
 <div id="assess-check"></div>

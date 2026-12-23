@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#030611">
-<link rel="stylesheet" href="/site.css?v=07bced2a6e">
+<link rel="stylesheet" href="/site.css?v=f77217b437">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://metivryx.com/"},{"@type":"ListItem","position":2,"name":"Contact","item":"https://metivryx.com/contact/"}]},{"@type":"WebPage","@id":"https://metivryx.com/contact/#webpage","url":"https://metivryx.com/contact/","name":"Request a Free Website Assessment | METIVRYX","description":"Request a free, limited preliminary assessment of your website from METIVRYX. Tell us your website address and what you want to improve.","isPartOf":{"@id":"https://metivryx.com/#website"},"inLanguage":"en"}]}</script>
 </head>
 <body>
@@ -50,8 +50,9 @@
         </g>
       </svg></a><nav class="nav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/services/">Services</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/case-study/">Case study</a></li><li><a href="/about/">About</a></li><li><a href="/contact/" aria-current="page">Contact</a></li></ul></nav></header>
 <main id="main"><div class="wrap"><header class="page-head"><h1>Request a free preliminary assessment.</h1><p class="lede">Tell us about your website and what you want it to do better. The preliminary assessment is a free, limited first look. A full audit is a separate paid service, and we agree on scope and cost before any of that work begins.</p></header>
-<div class="notice" id="assess-closed"><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
-<form id="assess" class="form" novalidate hidden>
+<noscript><style>#assess{display:none!important}</style><div class="notice"><strong>This form needs JavaScript.</strong> You can email <a href="mailto:contact@metivryx.com">contact@metivryx.com</a> instead.</div></noscript>
+<div class="notice" id="assess-closed" hidden><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
+<form id="assess" class="form" method="post" action="/api/assessment" novalidate>
 <div class="notice bad" id="assess-errors" role="group" aria-labelledby="assess-errors-title" tabindex="-1" hidden><strong id="assess-errors-title">Please check these fields</strong><ul class="plain"></ul></div>
 <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" aria-describedby="name-error" type="text" autocomplete="name" maxlength="100" required><p class="field-error" id="name-error"></p></div>
 <div class="field"><label for="f-email">Email address</label><input id="f-email" name="email" aria-describedby="email-error" type="email" autocomplete="email" maxlength="254" required><p class="field-error" id="email-error"></p></div>
@@ -71,6 +72,6 @@
 <p>METIVRYX · Intelligent Optimization. Measurable Results.</p>
 <p>We do not guarantee search rankings, AI citations or business outcomes.</p>
 </div></footer>
-<script type="module" src="/contact.js?v=df9909d0c3"></script>
+<script type="module" src="/contact.js?v=3ea08e674f"></script>
 </body>
 </html>
