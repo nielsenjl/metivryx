@@ -13,5 +13,11 @@
   },
   // Daily clean-up of old assessment requests. Does nothing until the database is connected.
   "triggers": { "crons": ["17 9 * * *"] },
-  "previews": {}
+  // Review copy only. Production has none of these, so its form stays closed until a release is approved.
+  // TURNSTILE_SECRET and ALERT_TO are secrets set in the Cloudflare dashboard, never here (this repo is public).
+  "previews": {
+    "vars": { "REQUESTS_OPEN": "true", "TURNSTILE_SITE_KEY": "0x4AAAAAAG9UCZoxPIMsDrIN" },
+    "d1_databases": [{ "binding": "DB", "database_name": "metivryx-review", "database_id": "744105d3-496a-4fb3-99cc-dbcd5912268e" }],
+    "send_email": [{ "name": "EMAIL" }]
+  }
 }
