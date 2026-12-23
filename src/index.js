@@ -1,5 +1,5 @@
 // Edge entry for metivryx.com. Runs before static assets.
-// 1. 301-redirects alternate hostnames to the canonical https://metivryx.com (keeps path + query).
+// 1. 301-redirects alternate hostnames and plain http to the canonical https://metivryx.com (keeps path + query).
 // 2. Marks workers.dev preview addresses noindex so test copies stay out of search results.
 // 3. Handles assessment requests at /api/assessment (src/assessment.js).
 // Everything else is served straight from ./public.
@@ -11,7 +11,7 @@ const ALIASES = new Set(['www.metivryx.com', 'metivryx.ai', 'www.metivryx.ai']);
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (ALIASES.has(url.hostname)) {
+    if (ALIASES.has(url.hostname) || (url.hostname === CANONICAL && url.protocol === 'http:')) {
       url.hostname = CANONICAL;
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);

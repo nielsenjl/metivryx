@@ -22,7 +22,7 @@ Status: **draft, not approved.** Nothing here happens without Jason's explicit a
 ## Release
 - [ ] Record the approved commit and the current live commit (`ad508fc` when this was written)
 - [ ] Merge to `main`. Cloudflare deploys it automatically.
-- [ ] Check every page, the redirects, security headers, sitemap and the pause button on metivryx.com
+- [ ] Check every page, the redirects (including `http://metivryx.com` to `https://`), security headers, sitemap and the pause button on metivryx.com
 - [ ] Send one test request, confirm the alert arrives, then delete that row
 - [ ] Submit the sitemap in Search Console
 

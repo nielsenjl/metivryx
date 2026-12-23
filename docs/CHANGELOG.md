@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-23 · Claude · branch `feature/full-site` (review only)
+- `http://metivryx.com` now redirects to `https://`. Found in the L02.2 rehearsal: the live site answers plain http with the page itself. The live site changes only when this branch is released.
+
 ## 2026-12-22 · Claude · branch `feature/full-site` (review only; Jason approved building it)
 - Free preliminary assessment request form on Contact: `src/assessment.js` (`/api/assessment`), `site/contact.js`, `migrations/0001_assessment_requests.sql`. Turnstile, server checks, hourly limit, saved to D1 first, then an email alert. Submitted website addresses are never fetched. Tests: `node --test test/*.mjs`.
 - **Closed on production.** To open, it needs D1 `DB`, `send_email` binding `EMAIL`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `ALERT_TO` and `REQUESTS_OPEN=true`. Set `ALERT_TO` and the secret in Cloudflare, not in this public repo.

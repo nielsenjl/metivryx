@@ -136,7 +136,9 @@ test('website addresses', () => {
   for (const ok of ['example.com', 'http://example.com/a?b=1', 'https://shop.example.co.uk']) assert.ok(parseWebsite(ok), ok);
   for (const bad of ['', 'localhost', 'http://127.0.0.1', 'http://[::1]', 'ftp://example.com', 'https://u:p@example.com', 'two words.com']) assert.equal(parseWebsite(bad), null, bad);
 });
-test('other hostnames still redirect and pages still load', async () => {
+test('other hostnames and plain http still redirect and pages still load', async () => {
+  const plain = await worker.fetch(new Request('http://metivryx.com/services/?a=1'), env, {});
+  assert.deepEqual([plain.status, plain.headers.get('location')], [301, 'https://metivryx.com/services/?a=1']);
   const r = await worker.fetch(new Request('https://www.metivryx.com/contact/?a=1'), env, {});
   assert.equal(r.status, 301);
   assert.equal(r.headers.get('location'), 'https://metivryx.com/contact/?a=1');
