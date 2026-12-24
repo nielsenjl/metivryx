@@ -122,14 +122,14 @@ test('database trouble is reported as a failure, never as success', async () => 
   db.exec('DROP TABLE assessment_requests');
   assert.deepEqual(await post(body()), [500, { error: 'failed' }]);
 });
-test('daily job deletes after 12 months and clears hashes after a day', async () => {
-  await post(body()); await post(body());
-  const [a, b] = rows();
-  db.prepare('UPDATE assessment_requests SET created_at = created_at - ? WHERE id = ?').run(366 * 86400, a.id);
-  db.prepare('UPDATE assessment_requests SET created_at = created_at - ? WHERE id = ?').run(90000, b.id);
+test('daily job deletes after 90 days, not before, and clears hashes after a day', async () => {
+  await post(body()); await post(body()); await post(body());
+  const [old, kept, day] = rows();
+  const age = (id, seconds) => db.prepare('UPDATE assessment_requests SET created_at = created_at - ? WHERE id = ?').run(seconds, id);
+  age(old.id, 90 * 86400 + 60); age(kept.id, 90 * 86400 - 60); age(day.id, 90000);
   await worker.scheduled({}, env);
-  assert.equal(rows().length, 1);
-  assert.equal(rows()[0].ip_hash, null);
+  assert.deepEqual(rows().map((r) => r.id).sort(), [kept.id, day.id].sort());
+  assert.ok(rows().every((r) => r.ip_hash === null));
   await worker.scheduled({}, {}); // no database connected: does nothing
 });
 test('website addresses', () => {

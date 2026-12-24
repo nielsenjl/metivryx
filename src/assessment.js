@@ -1,4 +1,4 @@
-// Free preliminary assessment requests: POST /api/assessment (submit), GET (is the form open?).
+// Free Website Check requests: POST /api/assessment (submit), GET (is the form open?).
 // Order: check input, verify Turnstile, limit repeats, save to D1, then email an alert.
 // The submitted website address is stored as text only. Nothing here ever fetches it.
 //
@@ -10,7 +10,7 @@ const MAX_BODY = 12_000;
 const HOURLY_LIMIT = 5;
 const HOUR = 3600;
 const DAY = 24 * HOUR;
-export const RETENTION_DAYS = 365; // the Privacy Policy states this number: keep site/release.json the same
+export const RETENTION_DAYS = 90; // the Privacy Policy states this number: keep site/release.json the same
 const RETENTION = RETENTION_DAYS * DAY;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -77,7 +77,7 @@ async function sendAlert(env, row) {
       to: env.ALERT_TO,
       from: FROM,
       replyTo: row.email,
-      subject: `New assessment request: ${new URL(row.website).hostname}`,
+      subject: `New Free Website Check request: ${new URL(row.website).hostname}`,
       text: [
         `Name: ${row.name}`, `Email: ${row.email}`, `Website: ${row.website}`, `Business: ${row.business || '(not given)'}`,
         '', 'Goals:', row.goals || '(not given)', '',
@@ -142,7 +142,7 @@ export async function handleAssessment(request, env, ctx, url) {
   }
 }
 
-// Daily: delete requests older than 12 months, clear limit hashes after 24 hours, retry unsent alerts.
+// Daily: delete requests older than RETENTION_DAYS, clear limit hashes after 24 hours, retry unsent alerts.
 export async function dailyJob(env) {
   if (!env.DB) return;
   const t = now();

@@ -22,12 +22,12 @@ const TAG = 'Intelligent Optimization. Measurable Results.';
 const DATE = REL.effective || '2026-12-23';
 const CSS_V = createHash('sha256').update(readFileSync(join(root, 'site/site.css'))).digest('hex').slice(0, 10);
 const JS_V = createHash('sha256').update(readFileSync(join(root, 'site/contact.js'))).digest('hex').slice(0, 10);
-const ASK = 'Request a free assessment';
+const ASK = 'Request a Free Website Check';
 const core = readFileSync(join(root, 'site/partials/core.html'), 'utf8');
 const wordmark = readFileSync(join(root, 'site/partials/wordmark.svg'), 'utf8');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-const NAV = [['/services/', 'Services'], ['/methodology/', 'Methodology'], ['/case-study/', 'Case study'], ['/about/', 'About'], ['/contact/', 'Contact']];
+const NAV = [['/services/', 'Services'], ['/methodology/', 'Methodology'], ['/about/', 'About'], ['/contact/', 'Contact']];
 
 const FAQ = {
   audit: ['What is a website audit?', "A website audit is a structured review of a website's technical health, discoverability, usability and other agreed areas. It identifies documented problems and opportunities and explains what to address first."],
@@ -68,16 +68,22 @@ const PAGES = [];
 
 PAGES.push({
   path: '/', home: true,
-  title: 'Website Audits & AI Visibility | METIVRYX',
-  desc: 'Understand what holds your website back with evidence-led audits, technical SEO, performance analysis and AI visibility guidance from METIVRYX.',
+  title: 'Small Business Website Audits | METIVRYX',
+  desc: "Find out what makes it hard for customers to find your services, call or request a quote on a phone. Start with a Free Website Check of one public page.",
   body: `
 <section class="hero" aria-label="METIVRYX">
+  <div class="pitch">
+  <h1>Can customers request an estimate from their phone?</h1>
+  <p class="soon">We help small businesses find what gets in the way, from a service page that's hard to find in search to a quote form that's hard to use. We'll show you what we found and what to fix first.</p>
+  <div class="btns">${cta('/contact/', ASK)}${cta('/services/', 'Explore our services', true)}</div>
+  <p class="limits">One public page. One customer action. Up to two findings by email.</p>
+  </div>
+  <div class="art">
   ${core}
   <div class="brand" role="img" aria-label="METIVRYX">${wordmark.replace('role="img" aria-label="METIVRYX"', 'aria-hidden="true"')}</div>
-  <h1>${TAG}</h1>
-  <p class="soon">METIVRYX is a website optimization consultancy focused on identifying technical barriers, improving digital experiences and helping businesses become easier to discover through search and AI-powered tools.</p>
-  <div class="btns">${cta('/contact/', ASK)}${cta('/services/', 'Explore our services', true)}</div>
+  <p class="tag">${TAG}</p>
   <button type="button" class="pause" id="pause">Pause animation</button>
+  </div>
 </section>
 <div class="wrap home-body">
   <h2>See what is holding your website back</h2>
@@ -93,7 +99,7 @@ PAGES.push({
   <p>We do not sell scores. We identify problems, prioritize solutions and verify improvements.</p>
 
   <h2>Our first case study is our own website</h2>
-  <p>We are applying the same audit framework to metivryx.com. Our <a href="/case-study/">case study</a> will document the testing conditions, findings and measured outcomes when the audit is complete.</p>
+  <p>We are applying the same audit framework to metivryx.com. <a href="/case-study/">Our test plan</a> explains how we will document the testing conditions, findings and measured outcomes when the audit is complete.</p>
   <p>We can give your developer a repair plan or make an agreed fix and check it again.</p>
   <div class="btns">${cta('/contact/', ASK)}${cta('/about/', 'About METIVRYX', true)}</div>
 </div>`,
@@ -104,10 +110,11 @@ PAGES.push({
   path: '/services/',
   title: 'Website Audit Services | METIVRYX',
   desc: 'Explore website audit services covering technical SEO, speed, accessibility, AI visibility and configuration, with a prioritized improvement plan.',
-  h1: 'Find the issues. Focus on what matters.',
+  h1: 'Website audits and repairs',
   lede: 'A METIVRYX website audit is designed to identify problems affecting website discovery, performance and usability, then translate documented findings into a prioritized plan for improvement.',
   crumb: 'Services',
   body: () => `
+<p>Choose the issue you want us to check. A Free Website Check covers one page and one customer action. We agree on any wider work with you first.</p>
 <ul class="card-grid" id="top-services">${SERVICES.map(([n, , s]) => `<li><a class="card" href="#${slug(n)}"><span class="card-title">${n}</span><span class="card-text">${s}</span><span class="card-more" aria-hidden="true">Read more ↓</span></a></li>`).join('')}</ul>
 ${SERVICES.map(([n, d]) => `<h2 id="${slug(n)}">${n}</h2><p>${d}</p><p class="back"><a href="#top-services">Back to all services ↑</a></p>`).join('')}
 <h2>Choose the support that fits your business</h2>
@@ -121,14 +128,14 @@ PAGES.push({
   path: '/methodology/',
   title: 'Our Website Audit Methodology | METIVRYX',
   desc: 'Discover the five-step METIVRYX audit method: Discover, Analyze, Prioritize, Optimize and Validate, with evidence and human review.',
-  h1: 'A clear process. Evidence at every step.',
-  lede: 'The METIVRYX methodology follows five steps: Discover, Analyze, Prioritize, Optimize and Validate. It connects business goals to documented findings, approved improvements and repeatable verification.',
+  h1: 'How we audit a website',
+  lede: 'The METIVRYX methodology follows five steps: Discover, Analyze, Prioritize, Optimize and Validate. It connects business goals to documented findings, approved improvements and repeatable verification. An assessment ends with a prioritized report. If you approve a repair, we make the agreed change and repeat the relevant checks.',
   crumb: 'Methodology',
   body: () => `
 <ol class="steps">${STEPS.map(([n, d], i) => `<li><h2>${i + 1}. ${n}</h2><p>${d}</p></li>`).join('')}</ol>
 <h2>AI assists. People remain accountable.</h2>
 <p>AI can help organize observations and identify patterns worth investigating. It does not replace evidence, judgment or approval. Findings should be traceable to a test or observation, not simply a model's opinion.</p>
-<p>Every finding separates what we observed, what we infer from it, and what we could not test. See the <a href="/services/">services</a> this method supports, or follow our <a href="/case-study/">own case study</a>.</p>
+<p>Every finding separates what we observed, what we infer from it, and what we could not test. See the <a href="/services/">services</a> this method supports, or read <a href="/case-study/">our test plan</a>.</p>
 ${faqHtml(['access', 'cost', 'worked'])}
 <div class="btns">${cta('/contact/', ASK)}${cta('/services/', 'Explore services', true)}</div>`,
   faq: ['access', 'cost', 'worked'],
@@ -162,7 +169,7 @@ PAGES.push({
   path: '/about/',
   title: 'About METIVRYX | Evidence-Led Optimization',
   desc: 'Learn why METIVRYX puts evidence, clear recommendations and measurable improvement at the center of website optimization.',
-  h1: 'Intelligence with accountability.',
+  h1: 'About METIVRYX',
   lede: 'METIVRYX was created around a simple principle: website optimization should be guided by evidence, explained in plain language and evaluated against meaningful results.',
   crumb: 'About',
   body: () => `
@@ -171,7 +178,7 @@ PAGES.push({
 <h2>What we believe</h2>
 <p>Evidence comes before claims. Technology should serve people. AI should support careful analysis rather than substitute for it. Improvements should be tested, limitations acknowledged and decisions explained.</p>
 <h2>Holding ourselves to the same standard</h2>
-<p>Our own website is the starting point for demonstrating our approach. We intend to publish our audit methodology and measured results, including limitations, rather than ask visitors to rely on unsupported promises.</p>
+<p>We help small businesses find and fix website problems. Read our <a href="/methodology/">audit method</a> now. We'll share results from our own site after testing and review.</p>
 <div class="btns">${cta('/methodology/', 'Learn how we work')}${cta('/services/', 'Explore services', true)}</div>`,
 });
 
@@ -191,14 +198,14 @@ const field = ([n, label, attrs, hint]) => {
 // Contact and Privacy become indexable and join the sitemap only when site/release.json is filled in.
 PAGES.push({
   path: '/contact/', noindex: !RELEASED, script: `/contact.js?v=${JS_V}`,
-  title: 'Request a Free Website Assessment | METIVRYX',
-  desc: 'Request a free assessment of one public page and one customer action. METIVRYX replies with up to two findings by email.',
-  h1: 'Request a free preliminary assessment.',
-  lede: "Choose one public page and one action, such as finding your phone number or reaching your quote form. We'll email up to two findings in one reply. The free assessment does not include calls, form submissions, repairs or a full audit.",
+  title: 'Request a Free Website Check | METIVRYX',
+  desc: 'Request a Free Website Check of one public page and one customer action. METIVRYX replies with up to two findings by email.',
+  h1: 'Request a Free Website Check',
+  lede: "Choose one public page and one action, such as finding your phone number or reaching your quote form. We'll email up to two findings in one reply. The Free Website Check excludes calls, form submissions, repairs and a full audit.",
   crumb: 'Contact',
   body: () => `
 <noscript><style>#assess{display:none!important}</style><div class="notice"><strong>This form needs JavaScript.</strong> You can email <a href="mailto:contact@metivryx.com">contact@metivryx.com</a> instead.</div></noscript>
-<div class="notice" id="assess-closed" tabindex="-1" hidden><strong>Assessment requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
+<div class="notice" id="assess-closed" tabindex="-1" hidden><strong>Free Website Check requests are not open yet.</strong> In the meantime, explore our <a href="/services/">services</a> and learn <a href="/methodology/">how we approach website optimization</a>.</div>
 <div id="assess-trouble" role="status"></div>
 <form id="assess" class="form" method="post" action="/api/assessment" novalidate>
 <div class="notice bad" id="assess-errors" role="group" aria-labelledby="assess-errors-title" tabindex="-1" hidden><strong id="assess-errors-title">Please check these fields</strong><ul class="plain"></ul></div>
@@ -208,7 +215,7 @@ ${FIELDS.map(field).join('\n')}
 <button type="submit" class="btn">Send request</button>
 <p id="assess-status" class="form-status" role="status"></p>
 </form>
-<div class="notice" id="assess-done" tabindex="-1" hidden><strong>Thank you. Your assessment request has been received.</strong> Submitting a request does not authorize testing or changes to your website.</div>
+<div class="notice" id="assess-done" tabindex="-1" hidden><strong>Thank you. Your Free Website Check request has been received.</strong> Submitting a request does not authorize testing or changes to your website.</div>
 <h2>What happens next</h2>
 <p>Your request alone doesn't give us permission to test or change your site. We'll confirm the page, action and permission with you first. We'll agree on the scope and cost of any paid work before it begins.</p>`,
 });
@@ -221,20 +228,20 @@ PAGES.push({
   lede: `Effective ${EFFECTIVE}. ${OPERATOR}, trading as METIVRYX, uses the information you send to answer your request and discuss services you ask about.`,
   crumb: 'Privacy',
   body: () => `
-${RELEASED ? '' : '<div class="notice"><strong>Draft for review.</strong> This policy is not final. The company name, the effective date and how long we keep requests are still to be confirmed before release.</div>'}
+${RELEASED ? '' : '<div class="notice"><strong>Draft for review.</strong> This policy is not final. The company name and the effective date are still to be confirmed before release.</div>'}
 <h2>Information we collect</h2>
-<p>When you request a preliminary assessment, we collect your name, email address and the page address you want checked, and your business name and goals if you choose to give them. Please do not send passwords, access tokens, customer records or other sensitive information.</p>
+<p>When you request a Free Website Check, we collect your name, email address and the page address you want checked, and your business name and goals if you choose to give them. Please do not send passwords, access tokens, customer records or other sensitive information.</p>
 <p>Hosting and security systems process technical information, such as IP addresses, browser details and request logs, to deliver and protect the website. To limit repeated submissions, we store a coded form of your IP address with your request and remove it within about two days. We do not store the IP address itself with your request.</p>
 <h2>How information is used</h2>
 <p>We use your request to respond to you and discuss potential services. We use technical information to operate, protect and troubleshoot the website. Submitting a request does not authorize an audit, testing or changes to your website.</p>
 <h2>Service providers</h2>
-<p>Cloudflare hosts this website, stores assessment requests and delivers our request alerts. The request form uses Cloudflare Turnstile to tell people from automated spam, which involves processing technical information such as your IP address and browser details. Request alerts and our replies are also handled by our email provider. We may disclose information where the law requires it.</p>
+<p>Cloudflare hosts this website, stores Free Website Check requests and delivers our request alerts. The request form uses Cloudflare Turnstile to tell people from automated spam, which involves processing technical information such as your IP address and browser details. Request alerts and our replies are also handled by our email provider. We may disclose information where the law requires it.</p>
 <h2>Cookies and analytics</h2>
 <p>We do not use advertising or analytics cookies. The security check on the request form may use technologies it needs to detect automated activity.</p>
 <h2>Retention and security</h2>
-<p>Each day we delete requests more than ${REL.retentionDays} days old from our website database. We remove the coded address used to limit repeat requests within about two days. Emails are stored separately and may be kept longer when needed to provide services or meet legal obligations. No online system can guarantee absolute security.</p>
+<p>If your Free Website Check request doesn't lead to paid work, we keep it in our website database for ${REL.retentionDays} days. Each day we delete requests more than ${REL.retentionDays} days old. If you become a client, we keep the records we need for that work separately. We remove the coded address used to limit repeat requests within about two days. Emails, including the alert we receive about your request, are stored separately. This automatic deletion does not cover them, and they may be kept longer when needed to provide services or meet legal obligations. No online system can guarantee absolute security.</p>
 <h2>Your choices and rights</h2>
-<p>Depending on applicable law, you may have rights to access, correct or delete personal information or object to certain uses. Contact us to make a privacy request, including asking us to delete your assessment request sooner.</p>
+<p>Depending on applicable law, you may have rights to access, correct or delete personal information or object to certain uses. Contact us to make a privacy request, including asking us to delete your request sooner.</p>
 <h2>Contact and updates</h2>
 <p>For privacy questions, email us at <a href="mailto:contact@metivryx.com">contact@metivryx.com</a>. We will update this policy when our practices change and show the effective date.</p>`,
 });
@@ -252,7 +259,7 @@ function shell(p) {
     if (p.faq) graph.push(faqLd(p.faq));
   }
   const inner = p.home ? p.body : `<div class="wrap"><header class="page-head"><h1>${p.h1}</h1><p class="lede">${p.lede}</p></header>${p.body()}</div>`;
-  const headerLogo = p.home ? '' : `<a class="logo" href="/" aria-label="METIVRYX home">${wordmark.replace('role="img" aria-label="METIVRYX"', 'aria-hidden="true"')}</a>`;
+  const headerLogo = `<a class="logo" href="/" aria-label="METIVRYX home">${wordmark.replace('role="img" aria-label="METIVRYX"', 'aria-hidden="true"')}</a>`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

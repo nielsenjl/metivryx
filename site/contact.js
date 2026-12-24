@@ -1,4 +1,4 @@
-// Assessment request form. Values stay in the form on any error; success shows only after the server confirms it saved.
+// Free Website Check request form. Values stay in the form on any error; success shows only after the server confirms it saved.
 const form = document.getElementById('assess');
 const notice = document.getElementById('assess-closed');
 const status = document.getElementById('assess-status');
@@ -14,7 +14,7 @@ const TEXT = {
   goals: { long: 'Shorten your message and try again.' },
 };
 const PROBLEM = {
-  closed: 'Assessment requests are not open yet. Your request was not submitted.',
+  closed: 'Free Website Check requests are not open yet. Your request was not submitted.',
   challenge: "We couldn't verify your request. Complete the security check and try again",
   rate: 'Too many requests. Please wait and try again.',
   long: 'Shorten your message and try again.',

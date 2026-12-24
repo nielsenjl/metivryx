@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 · Claude · branch `feature/full-site` (review only; Jason approved these changes)
+- L05 findings 09 to 13 applied. Home opens with the small-business message, with the sphere, wordmark and tagline beside it (below it on phones). Home title: "Small Business Website Audits | METIVRYX". Case study left the menus and is linked in context as "our test plan". New headings on Services, Methodology and About.
+- The offer is called "Free Website Check" everywhere a visitor sees it, and in the alert email. Internal names (`/api/assessment`, the table, the Turnstile action) are unchanged.
+- Requests are deleted after 90 days instead of 365. The Privacy Policy says so, and says that emails are not covered by the automatic deletion.
+
 ## 2026-12-23 · Claude · branch `feature/full-site` (review only)
 - `http://metivryx.com` now redirects to `https://`. Found in the L02.2 rehearsal: the live site answers plain http with the page itself. The live site changes only when this branch is released.
 - L06, corrections from ChatGPT's L05 audit: monitoring is described as planned, not offered; Contact states what the free assessment covers and excludes; Case study description no longer promises results.

@@ -4,14 +4,16 @@ Status: **draft, not approved.** Nothing here happens without Jason's explicit a
 
 ## Still needed from Jason
 - [ ] Metivryx LLC registered with Utah (name chosen by Jason 2026-12-22; do not publish it as an LLC before the filing is approved)
-- [ ] 12-month retention confirmed
+- [x] 90-day retention for requests that do not lead to paid work (Jason, 2026-12-23)
+- [ ] Who deletes the alert emails of those requests, and when. The daily job covers only the website database.
+- [ ] Where client records are kept. Copy a new client's details there before day 90: the daily job deletes every website request at 90 days, including ones that became paid work.
 - [ ] contact@metivryx.com receives mail sent from another address
 - [ ] ChatGPT's independent check reviewed
 - [ ] Starter price, one-page agreement and payment method (needed before the first paid job, not to open the site)
 
 ## Final edits on the branch, once the above is settled
 - [ ] Fill in `site/release.json`: `operator` (the exact registered name) and `effective` (the release date, YYYY-MM-DD). Then run `node scripts/build-site.mjs`. This one step removes the Privacy draft notice, removes `noindex` from Contact and Privacy, and lists both in `sitemap.xml`. Case study stays `noindex`.
-- [ ] If the retention period is not 365 days, change `retentionDays` in `site/release.json` and `RETENTION_DAYS` in `src/assessment.js` together. A test fails if they differ.
+- [ ] To change the 90-day retention period, edit `retentionDays` in `site/release.json` and `RETENTION_DAYS` in `src/assessment.js` together. A test fails if they differ.
 - [ ] `wrangler.jsonc`: add top-level `vars`, `d1_databases` and `send_email` for the live site. The `previews` block does not apply to it. Leave `REQUESTS_OPEN` at `"false"` for the first release.
 - [ ] `node --test test/*.mjs`
 
@@ -51,7 +53,14 @@ Then the form. Jason approves one made-up request.
 
 Rolling back does not delete saved requests.
 
-## Test results, 2026-12-22
+## Test results, 2026-12-23, approved L06 changes
+Same lab setup, median of three runs, software graphics.
+- Home, new layout: phone 86 (86 to 87), desktop 99 (98 to 100), accessibility 100, layout shift 0, largest paint on phone 0.76 s, blocking time on phone 550 ms.
+- 14 server tests, including deletion just after 90 days and not just before. 27 form checks. axe-core on all 7 pages at 390 and 1366 px: no violations. No sideways scrolling from 320 to 1366 px.
+- Release rehearsal with a made-up company name: six sitemap pages, each self-canonical, without `noindex` or placeholders.
+- Not done: real phone, real screen reader, live form and email.
+
+## Test results, 2026-12-22 (before the new Home layout)
 Local server with the site's headers and gzip, Lighthouse 13, headless Chromium with **software** graphics, median of three runs. These are lab numbers, not real-visitor data.
 
 | Page | Phone | Desktop | Accessibility | Largest paint (phone) | Layout shift |
