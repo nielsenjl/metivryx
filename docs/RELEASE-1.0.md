@@ -46,6 +46,14 @@ Then the form. Jason approves one made-up request.
 - [ ] Next day: confirm the daily job ran (Cloudflare > Workers > metivryx > Logs, 09:17 UTC)
 - [ ] Submit the sitemap in Search Console
 
+## Later, separate release: the Utah repair page
+Not part of release 1.0. The page ships with the code but answers 404 on the live site.
+Needs, in order: the main site released, live form and an outside reply working, confirmed Utah coverage and repair availability, and Jason's approval of the page and offer. Then:
+- [ ] Remove `/website-repair-utah` from `HELD` in `src/index.js` and `noindex: true` from the page in `scripts/build-site.mjs`; update the test
+- [ ] Add links from Home's repair paragraph and Services > Hands-on implementation and repairs; update `public/llms.txt`
+- [ ] Rebuild. Expect seven sitemap entries if nothing else changed. Confirm 200 over https and no `noindex`
+- [ ] 30 days later, review Search Console data for this page. Clicks are not leads.
+
 ## Undo plan
 1. Fastest: Cloudflare > Workers & Pages > metivryx > Deployments > roll back to the previous version.
 2. Then revert the merge on `main` so the next build does not bring the problem back.

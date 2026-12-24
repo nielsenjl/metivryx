@@ -1,7 +1,7 @@
 :root{--space:#030611;--blue:#2455FF;--violet:#873BFF;--plat:#E6EBFF;--mute:#a3acd2;--line:#1b2350;--panel:#080d22;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--space);scroll-behavior:smooth}
-body{margin:0;background:var(--space);color:var(--plat);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+body{margin:0;overflow-wrap:break-word;background:var(--space);color:var(--plat);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
 a{color:#a9bcff;text-underline-offset:3px}
 a:hover{color:#fff}
 :focus-visible{outline:2px solid #8fb0ff;outline-offset:3px;border-radius:6px}
@@ -125,3 +125,12 @@ ul.card-grid{list-style:none;padding:0}ul.card-grid li{display:flex}ul.card-grid
   .hero h1{font-size:28px;margin-top:8px}
   .hero .btns{justify-content:flex-start}
 }
+
+/* Website repair page */
+.repair .btns:first-child{margin-top:0}
+.repair .limits{color:var(--mute);font-size:15px;margin:14px 0 0}
+.repair .steps p{font-size:16px}
+.repair .related{margin:0}
+.repair .related a{display:inline-flex;align-items:center;min-height:44px}
+.example{margin:0 0 8px;padding:14px 18px;border-left:3px solid var(--blue);background:var(--panel);border-radius:0 12px 12px 0}
+.example p{margin:0}

@@ -152,6 +152,18 @@ test('other hostnames and plain http still redirect and pages still load', async
   assert.equal(r.headers.get('location'), 'https://metivryx.com/contact/?a=1');
   assert.equal(await (await worker.fetch(new Request(`${ORIGIN}/`), env, {})).text(), 'page');
 });
+test('the repair page is served only on the review copy', async () => {
+  const get = (u) => worker.fetch(new Request(u), env, {});
+  const paths = ['/website-repair-utah/', '/website-repair-utah', '/website-repair-utah/index.html', '/Website-Repair-Utah/', '/website%2Drepair-utah/', '//website-repair-utah/', '/website-repair-utah%2Findex.html'];
+  for (const host of [ORIGIN, 'https://metivryx.nielsenj.workers.dev']) for (const p of paths) assert.equal((await get(host + p)).status, 404, host + p);
+  env.SHOW_HELD = 'true';
+  const res = await get('https://x-metivryx.nielsenj.workers.dev/website-repair-utah/');
+  assert.deepEqual([res.status, res.headers.get('X-Robots-Tag')], [200, 'noindex']);
+  const html = readFileSync(new URL('../public/website-repair-utah/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex, follow">/);
+  assert.doesNotMatch(readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8'), /website-repair/);
+  for (const f of ['index.html', 'services/index.html', 'llms.txt']) assert.doesNotMatch(readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8'), /website-repair/);
+});
 test('the privacy policy states the retention the daily job uses', () => {
   const { retentionDays } = JSON.parse(readFileSync(new URL('../site/release.json', import.meta.url), 'utf8'));
   assert.equal(retentionDays, RETENTION_DAYS);

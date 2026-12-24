@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-23 · Claude · branch `feature/full-site` (review only; Jason approved building G02.1 Draft 2)
+- New page `/website-repair-utah/`. Long words now wrap when text is enlarged (all pages). It is `noindex`, not in the sitemap, not linked from other pages, and `src/index.js` answers 404 for it everywhere except the review copy (`SHOW_HELD` is set only in the `previews` block).
+
 ## 2026-12-23 · Claude · branch `feature/full-site` (review only; Jason approved these changes)
 - L05 findings 09 to 13 applied. Home opens with the small-business message, with the sphere, wordmark and tagline beside it (below it on phones). Home title: "Small Business Website Audits | METIVRYX". Case study left the menus and is linked in context as "our test plan". New headings on Services, Methodology and About.
 - The offer is called "Free Website Check" everywhere a visitor sees it, and in the alert email. Internal names (`/api/assessment`, the table, the Turnstile action) are unchanged.

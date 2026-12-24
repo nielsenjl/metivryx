@@ -246,6 +246,59 @@ ${RELEASED ? '' : '<div class="notice"><strong>Draft for review.</strong> This p
 <p>For privacy questions, email us at <a href="mailto:contact@metivryx.com">contact@metivryx.com</a>. We will update this policy when our practices change and show the effective date.</p>`,
 });
 
+// Approved for the private review branch only (G02.1 Draft 2). Always noindex, so never in the sitemap, and src/index.js
+// answers 404 for it outside the review copy. Publishing it is a separate release: see docs/RELEASE-1.0.md.
+const askBtn = `<div class="btns"><a class="btn" href="/contact/">${ASK}</a></div>`;
+PAGES.push({
+  path: '/website-repair-utah/', noindex: true,
+  title: 'Utah Website Repair for Small Businesses | METIVRYX',
+  desc: 'Does your estimate button lead to a missing page? Request a Free Website Check for one public page on your Utah business website.',
+  social: ['Is your estimate button working?', 'Show us where customers get stuck. We’ll check one action on one public page and email you up to two findings.'],
+  h1: 'Website repair for Utah small businesses',
+  lede: 'Does your estimate button open a “Page not found” message? Show us where it happens.',
+  crumb: 'Utah Website Repair',
+  body: () => `
+<div class="repair">
+${askBtn}
+<p class="limits">One public page. One customer action. Up to two findings in one email.</p>
+<h2>What a repair looks like</h2>
+<p>Picture a homeowner in Lehi comparing concrete contractors on a phone. They like the driveway photos on your site and tap <strong>Request an Estimate</strong>. The page they need is gone.</p>
+<p>The form may still work at a different address. Before replacing it, we’d check where the button sends customers.</p>
+<ol class="steps">
+<li><p><strong>Trace the link.</strong> We’d record the page with the button, the address it opens and the error a customer sees.</p></li>
+<li><p><strong>Confirm the fix.</strong> You’d tell us which form your office uses for driveway estimates. We’d agree on the change, the cost and who will publish it before any work begins.</p></li>
+<li><p><strong>Check the result.</strong> You or your developer publishes the approved change. If a live retest is included, we’d repeat the steps on a phone and a computer and show you where the button opens now.</p></li>
+</ol>
+<p>Opening the right form answers one question. Confirming that a request reaches your office takes a separate, authorized test.</p>
+${askBtn}
+<h2>Other problems you can spot on a phone</h2>
+<h3>The call button opens the wrong number</h3>
+<p>If your phone asks you to confirm a call, compare the number on that screen with your office number, then cancel. The number behind the link can differ from the one printed on the page.</p>
+<h3>Something covers the quote button</h3>
+<p>A chat bubble can sit over the button on a small screen. A menu can stay open over the form. Send us the page address and tell us which button you’re trying to reach.</p>
+<h3>Your form says “Sent,” but no email arrives</h3>
+<p>A customer sees a confirmation, yet your inbox stays empty. With separate permission, we can arrange a clearly labeled test with someone at your office who can confirm whether it arrived. We’ll agree on the test and its cost first.</p>
+<h2>Already have a developer?</h2>
+<p>We can give your developer the page address, steps to reproduce the issue and a way to verify the repair. If you’d like us to make the change, we’ll check what your platform allows and agree on the work with you first.</p>
+<p class="related"><a href="/methodology/">See how we check a website</a></p>
+<p class="related"><a href="/services/">Explore website audit and repair services</a></p>
+<h2>Questions about website repairs</h2>
+<h3>Can you fix my website without rebuilding it?</h3>
+<p>A broken estimate link may need just one edit. If the same button appears on every service page, we’ll check whether one shared template controls it and explain what else the change could affect.</p>
+<h3>Can you find out why my website is slow on a phone?</h3>
+<p>The Free Website Check covers one action, such as reaching an estimate button. Finding out why a page loads slowly takes separate performance testing.</p>
+<h3>What does a website repair cost?</h3>
+<p>The cost depends on what’s broken, how your website is built and how we’ll verify the change. We’ll explain the proposed work and cost before you decide.</p>
+<h3>What’s included in the Free Website Check?</h3>
+<p>We’ll confirm the page, the action and your permission by email before we begin. We’ll send one results email with up to two findings. If we can’t reproduce the problem, we’ll explain what we could check.</p>
+<p>The free check excludes calls, form submissions, account access, repairs and a full audit. Please leave passwords and customer information out of your request.</p>
+<h2>Which page should we check?</h2>
+<p>Send the address of the page with the button. A short description is enough.</p>
+<blockquote class="example"><p>On our driveway page, I tap “Request an Estimate” and get “Page not found.”</p></blockquote>
+${askBtn}
+</div>`,
+});
+
 function shell(p) {
   const url = ORIGIN + p.path;
   const nav = NAV.map(([h, l]) => `<li><a href="${h}"${p.path === h ? ' aria-current="page"' : ''}>${l}</a></li>`).join('');
@@ -268,8 +321,8 @@ function shell(p) {
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.desc)}">
 <link rel="canonical" href="${url}">${p.noindex ? '\n<meta name="robots" content="noindex, follow">' : ''}
-<meta property="og:title" content="${esc(p.title)}">
-<meta property="og:description" content="${esc(p.desc)}">
+<meta property="og:title" content="${esc(p.social?.[0] ?? p.title)}">
+<meta property="og:description" content="${esc(p.social?.[1] ?? p.desc)}">
 <meta property="og:url" content="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="METIVRYX">
