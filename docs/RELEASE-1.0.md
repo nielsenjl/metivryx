@@ -12,7 +12,7 @@ Status: **draft, not approved.** Nothing here happens without Jason's explicit a
 - [ ] Starter price, one-page agreement and payment method (needed before the first paid job, not to open the site)
 
 ## Final edits on the branch, once the above is settled
-- [ ] Fill in `site/release.json`: `operator` (the exact registered name) and `effective` (the release date, YYYY-MM-DD). Then run `node scripts/build-site.mjs`. This one step removes the Privacy draft notice, removes `noindex` from Contact and Privacy, and lists both in `sitemap.xml`. Case study stays `noindex`.
+- [ ] Fill in `site/release.json`: `operator` (the exact registered name) and `effective` (the release date, YYYY-MM-DD). Then run `node scripts/build-site.mjs`. This one step removes the Privacy draft notice, removes `noindex` from Contact and Privacy, and lists both in `sitemap.xml`. Case study stays `noindex`. If only one is filled in, the name is blank or a placeholder, or the date does not exist, the build stops and writes nothing. It cannot tell whether a name is really registered, so check the spelling against the Utah filing.
 - [ ] To change the 90-day retention period, edit `retentionDays` in `site/release.json` and `RETENTION_DAYS` in `src/assessment.js` together. A test fails if they differ.
 - [ ] `wrangler.jsonc`: add top-level `vars`, `d1_databases` and `send_email` for the live site. The `previews` block does not apply to it. Leave `REQUESTS_OPEN` at `"false"` for the first release.
 - [ ] `node --test test/*.mjs`

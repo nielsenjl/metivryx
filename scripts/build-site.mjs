@@ -5,16 +5,18 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync } from 'no
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { checkRelease } from './release.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = process.env.OUT || join(root, 'public');
 const out = (p) => join(outDir, p);
 // site/release.json is the one switch for release. While "operator" (the registered company name) or
 // "effective" (YYYY-MM-DD) is empty, Privacy stays a marked draft and Contact and Privacy stay noindex.
+// scripts/release.mjs stops the build if only one is filled in or either is invalid.
 // Rehearse without touching public/:  OUT=/tmp/x RELEASE='{"operator":"Example LLC","effective":"2027-01-01"}' node scripts/build-site.mjs
 if (process.env.RELEASE && !process.env.OUT) throw new Error('RELEASE is for rehearsals: set OUT too');
-const REL = { ...JSON.parse(readFileSync(join(root, 'site/release.json'), 'utf8')), ...JSON.parse(process.env.RELEASE || '{}') };
-const RELEASED = !!(REL.operator && REL.effective);
+const REL = checkRelease({ ...JSON.parse(readFileSync(join(root, 'site/release.json'), 'utf8')), ...JSON.parse(process.env.RELEASE || '{}') }, { rehearsal: !!process.env.OUT });
+const RELEASED = REL.released;
 const OPERATOR = REL.operator ? REL.operator.replace(/&/g, '&amp;').replace(/</g, '&lt;') : '[registered company name]';
 const EFFECTIVE = REL.effective ? new Date(`${REL.effective}T12:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }) : '[release date]';
 const ORIGIN = 'https://metivryx.com';

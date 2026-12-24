@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-23 · Claude · branch `feature/full-site` (review only)
+- L08-01: the build refuses incomplete or invalid release details before writing anything (`scripts/release.mjs`, tests in `test/release.test.mjs`). The built pages did not change.
+
 ## 2026-12-23 · Claude · branch `feature/full-site` (review only; Jason approved building G02.1 Draft 2)
 - New page `/website-repair-utah/`. Long words now wrap when text is enlarged (all pages). It is `noindex`, not in the sitemap, not linked from other pages, and `src/index.js` answers 404 for it everywhere except the review copy (`SHOW_HELD` is set only in the `previews` block).
 
