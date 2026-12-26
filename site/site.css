@@ -88,6 +88,11 @@ ul.card-grid{list-style:none;padding:0}ul.card-grid li{display:flex}ul.card-grid
 .field label{display:block;font-weight:650;margin:0 0 6px}
 .field input,.field textarea{width:100%;min-height:48px;padding:11px 14px;font:inherit;color:var(--plat);background:var(--panel);border:1px solid #6474c4;border-radius:10px}
 .field textarea{resize:vertical;line-height:1.5}
+.field.check{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}
+.field.check input{width:22px;height:22px;min-height:0;margin:3px 0 0;padding:0;accent-color:#2455ff}
+.field.check label{font-weight:400;margin:0}
+.field.check .field-error{grid-column:2}
+.field.check [aria-invalid=true]{outline:2px solid #ff9aa8}
 .field [aria-invalid=true]{border-color:#ff9aa8}
 .field .hint{margin:0 0 6px}
 .hint{color:var(--mute);font-size:15px}

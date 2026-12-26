@@ -12,6 +12,7 @@ const TEXT = {
   website: { required: 'Enter the page address.', invalid: 'Enter a valid page address, such as https://example.com/quote.' },
   business: { long: 'Shorten your business name and try again.' },
   goals: { long: 'Shorten your message and try again.' },
+  consent: { required: 'Tick the permission box to send your request.' },
 };
 const PROBLEM = {
   closed: 'Free Website Check requests are not open yet. Your request was not submitted.',
@@ -74,6 +75,7 @@ function check() {
   if (!v('name')) fields.name = 'required';
   if (!v('email')) fields.email = 'required'; else if (!/^\S+@\S+\.\S{2,}$/.test(v('email'))) fields.email = 'invalid';
   if (!v('website')) fields.website = 'required'; else if (!/^\S+\.\S{2,}$/.test(v('website'))) fields.website = 'invalid';
+  if (!form.elements.consent.checked) fields.consent = 'required';
   return fields;
 }
 

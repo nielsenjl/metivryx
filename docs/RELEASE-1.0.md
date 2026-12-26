@@ -18,7 +18,7 @@ Status: **draft, not approved.** Nothing here happens without Jason's explicit a
 - [ ] `node --test test/*.mjs`
 
 ## Live setup in Cloudflare (needs approval)
-- [ ] New D1 database for live requests, separate from `metivryx-review`; run `migrations/0001_assessment_requests.sql`
+- [ ] New D1 database for live requests, separate from `metivryx-review`; run `migrations/0001_assessment_requests.sql`, then `migrations/0002_consent.sql`
 - [ ] New Turnstile widget for `metivryx.com` only
 - [ ] Production secrets: `TURNSTILE_SECRET` (Jason pastes it) and `ALERT_TO`
 

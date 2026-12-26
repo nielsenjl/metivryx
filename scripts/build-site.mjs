@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { checkRelease } from './release.mjs';
+import { CONSENT_VERSION, CONSENT_TEXT } from '../src/assessment.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = process.env.OUT || join(root, 'public');
@@ -212,14 +213,15 @@ PAGES.push({
 <form id="assess" class="form" method="post" action="/api/assessment" novalidate>
 <div class="notice bad" id="assess-errors" role="group" aria-labelledby="assess-errors-title" tabindex="-1" hidden><strong id="assess-errors-title">Please check these fields</strong><ul class="plain"></ul></div>
 ${FIELDS.map(field).join('\n')}
+<div class="field check"><input type="checkbox" id="f-consent" name="consent" value="${CONSENT_VERSION}" aria-describedby="consent-error" required><label for="f-consent">${CONSENT_TEXT}</label><p class="field-error" id="consent-error"></p></div>
 <div id="assess-check"></div>
 <p class="hint">We use the information you submit to respond to your inquiry and discuss potential services. Read our <a href="/privacy/">Privacy Policy</a>.</p>
 <button type="submit" class="btn">Send request</button>
 <p id="assess-status" class="form-status" role="status"></p>
 </form>
-<div class="notice" id="assess-done" tabindex="-1" hidden><strong>Thank you. Your Free Website Check request has been received.</strong> Submitting a request does not authorize testing or changes to your website.</div>
+<div class="notice" id="assess-done" tabindex="-1" hidden><strong>Thank you. Your Free Website Check request has been received.</strong> Nothing is tested automatically, and no changes will be made to your website.</div>
 <h2>What happens next</h2>
-<p>Your request alone doesn't give us permission to test or change your site. We'll confirm the page, action and permission with you first. We'll agree on the scope and cost of any paid work before it begins.</p>`,
+<p>Sending the form doesn't start any testing. The box you tick permits a limited, non-intrusive review of the one public page you give us, never changes to your website. We'll confirm the page and action with you by email before we begin. We'll agree on the scope and cost of any paid work before it begins.</p>`,
 });
 
 PAGES.push({
@@ -232,10 +234,10 @@ PAGES.push({
   body: () => `
 ${RELEASED ? '' : '<div class="notice"><strong>Draft for review.</strong> This policy is not final. The company name and the effective date are still to be confirmed before release.</div>'}
 <h2>Information we collect</h2>
-<p>When you request a Free Website Check, we collect your name, email address and the page address you want checked, and your business name and goals if you choose to give them. Please do not send passwords, access tokens, customer records or other sensitive information.</p>
+<p>When you request a Free Website Check, we collect your name, email address and the page address you want checked, and your business name and goals if you choose to give them. We also record which permission wording you accepted and when. Please do not send passwords, access tokens, customer records or other sensitive information.</p>
 <p>Hosting and security systems process technical information, such as IP addresses, browser details and request logs, to deliver and protect the website. To limit repeated submissions, we store a coded form of your IP address with your request and remove it within about two days. We do not store the IP address itself with your request.</p>
 <h2>How information is used</h2>
-<p>We use your request to respond to you and discuss potential services. We use technical information to operate, protect and troubleshoot the website. Submitting a request does not authorize an audit, testing or changes to your website.</p>
+<p>We use your request to respond to you, carry out the Free Website Check you permit and discuss potential services. We use technical information to operate, protect and troubleshoot the website. The permission you give on the form covers only a limited, non-intrusive review of the public page you provide. It does not cover a full audit, account access or changes to your website.</p>
 <h2>Service providers</h2>
 <p>Cloudflare hosts this website, stores Free Website Check requests and delivers our request alerts. The request form uses Cloudflare Turnstile to tell people from automated spam, which involves processing technical information such as your IP address and browser details. Request alerts and our replies are also handled by our email provider. We may disclose information where the law requires it.</p>
 <h2>Cookies and analytics</h2>

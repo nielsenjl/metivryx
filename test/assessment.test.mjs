@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../src/index.js';
-import { parseWebsite, RETENTION_DAYS } from '../src/assessment.js';
+import { parseWebsite, RETENTION_DAYS, CONSENT_VERSION, CONSENT_TEXT } from '../src/assessment.js';
 
-const schema = readFileSync(new URL('../migrations/0001_assessment_requests.sql', import.meta.url), 'utf8');
+const schema = ['0001_assessment_requests', '0002_consent'].map((n) => readFileSync(new URL(`../migrations/${n}.sql`, import.meta.url), 'utf8')).join('\n');
 const ORIGIN = 'https://metivryx.com';
 let db, env, sent, emailFails, turnstile, verifyCalls, waits;
 
@@ -25,7 +25,7 @@ const d1 = (sql) => ({
   batch: async (list) => { for (const s of list) await s.run(); },
 });
 const rows = () => db.prepare('SELECT * FROM assessment_requests').all();
-const body = (over = {}) => ({ id: randomUUID(), token: 'ok', name: 'Test Person', email: 'person@example.com', website: 'example.com', business: '', goals: 'Faster\npages', ...over });
+const body = (over = {}) => ({ id: randomUUID(), token: 'ok', name: 'Test Person', email: 'person@example.com', website: 'example.com', business: '', goals: 'Faster\npages', consent: CONSENT_VERSION, ...over });
 async function post(data, { headers = {}, origin = ORIGIN, ip = '203.0.113.5', raw } = {}) {
   const res = await worker.fetch(new Request(`${ORIGIN}/api/assessment`, {
     method: 'POST', body: raw ?? JSON.stringify(data),
@@ -61,6 +61,31 @@ test('saves a request, then emails an alert', async () => {
   assert.ok(!JSON.stringify(row).includes('203.0.113.5'), 'raw IP must not be stored');
   assert.equal(sent[0].to, 'owner@example.com');
   assert.equal(sent[0].replyTo, 'person@example.com');
+});
+test('records which permission wording was accepted, and when', async () => {
+  await post(body());
+  const [row] = rows();
+  assert.equal(row.consent_version, CONSENT_VERSION);
+  assert.equal(row.consent_at, row.created_at);
+  assert.match(sent[0].text, /Permission box ticked/);
+  assert.match(sent[0].text, /Nothing has been scanned/);
+});
+test('refuses a request without permission, saving and sending nothing', async () => {
+  for (const consent of [undefined, '', false, true, 'on', '2026-01-01']) {
+    assert.deepEqual(await post(body({ consent })), [422, { error: 'fields', fields: { consent: 'required' } }], String(consent));
+  }
+  assert.deepEqual([rows().length, sent.length, verifyCalls], [0, 0, 0]);
+});
+test('a saved request with no permission is flagged in its alert', async () => {
+  db.exec("INSERT INTO assessment_requests (id, created_at, name, email, website) VALUES ('old', unixepoch() - 600, 'Old', 'o@example.com', 'https://example.com/')");
+  await worker.scheduled({}, env);
+  assert.match(sent[0].text, /No permission recorded\. Do not test\./);
+});
+test('the contact page shows the approved wording, unticked', () => {
+  const html = readFileSync(new URL('../public/contact/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes(`<label for="f-consent">${CONSENT_TEXT}</label>`));
+  const box = html.match(/<input type="checkbox"[^>]*>/)[0];
+  assert.ok(box.includes(`value="${CONSENT_VERSION}"`) && box.includes(' required') && !/\schecked/.test(box));
 });
 test('a failed alert keeps the request, and the daily job sends it later', async () => {
   emailFails = true;

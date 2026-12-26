@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 · Claude · branch `feature/full-site` (review only; Jason approved the wording 2026-12-24)
+- Required, unticked permission box on the request form, in Jason's approved words. The browser and server both require it. Each request saves the wording version and time (`migrations/0002_consent.sql`, already run on the review database).
+- Contact, the confirmation message, Privacy and the alert email now agree with that permission. Sending the form still starts no scan.
+
 ## 2026-12-23 · Claude · branch `feature/full-site` (review only)
 - L08-01: the build refuses incomplete or invalid release details before writing anything (`scripts/release.mjs`, tests in `test/release.test.mjs`). The built pages did not change.
 

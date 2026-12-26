@@ -12,6 +12,10 @@ const HOUR = 3600;
 const DAY = 24 * HOUR;
 export const RETENTION_DAYS = 90; // the Privacy Policy states this number: keep site/release.json the same
 const RETENTION = RETENTION_DAYS * DAY;
+// The permission a visitor gives on the form, approved word for word by Jason (2026-12-24).
+// Change the wording only with approval, and give it a new version: the version is saved with each request.
+export const CONSENT_VERSION = '2026-12-24';
+export const CONSENT_TEXT = 'I confirm that I own or am authorized to represent this website. I authorize METIVRYX to perform a limited, non-intrusive review of the public page provided, including automated checks. No changes will be made to my website.';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -47,6 +51,8 @@ export function validate(input) {
   else if (!(data.website = parseWebsite(input.website))) errors.website = 'invalid';
   if (data.business.length > 150) errors.business = 'long';
   if (data.goals.length > 2000) errors.goals = 'long';
+  // The ticked box sends the version of the wording that was on the page.
+  if (input.consent !== CONSENT_VERSION) errors.consent = 'required';
   return { data, errors };
 }
 
@@ -81,7 +87,10 @@ async function sendAlert(env, row) {
       text: [
         `Name: ${row.name}`, `Email: ${row.email}`, `Website: ${row.website}`, `Business: ${row.business || '(not given)'}`,
         '', 'Goals:', row.goals || '(not given)', '',
-        'This request does not authorize testing. Agree on scope first.', `Reference: ${row.id}`,
+        row.consent_at
+          ? `Permission box ticked ${new Date(row.consent_at * 1000).toISOString()} (wording ${row.consent_version}).`
+          : 'No permission recorded. Do not test.',
+        'Nothing has been scanned. Jason approves each check before it runs. It covers a limited review of this one page and no changes.', `Reference: ${row.id}`,
       ].join('\n'),
     });
     await env.DB.prepare('UPDATE assessment_requests SET notified_at = ? WHERE id = ?').bind(now(), row.id).run();
@@ -111,14 +120,14 @@ async function submit(request, env, ctx, url) {
 
   const t = now();
   const ipHash = await hashIp(env, ip, Math.floor(t / DAY));
-  const row = { id, ...data };
+  const row = { id, ...data, consent_version: CONSENT_VERSION, consent_at: t };
   // Count and insert in one statement, so requests sent at the same moment cannot slip past the limit.
   const saved = await env.DB.prepare(
-    `INSERT INTO assessment_requests (id, created_at, name, email, website, business, goals, ip_hash)
-     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8
+    `INSERT INTO assessment_requests (id, created_at, name, email, website, business, goals, ip_hash, consent_version, consent_at)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?11, ?2
      WHERE (SELECT COUNT(*) FROM assessment_requests WHERE ip_hash = ?8 AND created_at > ?9) < ?10
      ON CONFLICT (id) DO NOTHING`,
-  ).bind(id, t, row.name, row.email, row.website, row.business || null, row.goals || null, ipHash, t - HOUR, HOURLY_LIMIT).run();
+  ).bind(id, t, row.name, row.email, row.website, row.business || null, row.goals || null, ipHash, t - HOUR, HOURLY_LIMIT, CONSENT_VERSION).run();
   if (!saved.meta.changes) {
     const twin = await env.DB.prepare('SELECT 1 FROM assessment_requests WHERE id = ?').bind(id).first();
     return twin ? json(200, { ok: true }) : json(429, { error: 'rate' });
